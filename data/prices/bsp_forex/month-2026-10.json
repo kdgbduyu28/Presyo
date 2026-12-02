@@ -1,5 +1,5 @@
 {
- "doc": {"source": "bsp_forex", "url": "https://www.bsp.gov.ph/statistics/external/dailycrossrates.xlsx", "status": "ok", "period_start": "2026-10-01", "period_end": "2026-10-31", "complete": false, "parser_version": 1, "parsed_at": "2026-11-04T11:44:57Z", "rows": 682},
+ "doc": {"source": "bsp_forex", "url": "https://www.bsp.gov.ph/statistics/external/dailycrossrates.xlsx", "status": "ok", "period_start": "2026-10-01", "period_end": "2026-10-31", "complete": true, "parser_version": 1, "parsed_at": "2026-12-02T09:40:49Z", "rows": 682},
  "rows": [
   {"item": "AED", "spec": "UAE dirham", "cat": "forex", "unit": "PHP", "start": "2026-10-01", "end": "2026-10-01", "price": 17.0445},
   {"item": "ARS", "spec": "Argentine peso", "cat": "forex", "unit": "PHP", "start": "2026-10-01", "end": "2026-10-01", "price": 0.0411},
