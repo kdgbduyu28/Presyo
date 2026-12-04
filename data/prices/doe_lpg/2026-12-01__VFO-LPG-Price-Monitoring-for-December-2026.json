@@ -1,0 +1,6 @@
+{
+ "doc": {"source": "doe_lpg", "url": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/VFO%20LPG%20Price%20Monitoring%20for%20December%202026.pdf", "filename": "VFO LPG Price Monitoring for December 2026.pdf", "sha256": "80c391a16c985c23760e03d2036be5df005ee4f201da840eb36b566f6f5d094d", "period_start": "2026-12-01", "period_end": "2026-12-31", "status": "needs_ocr", "areas": 0, "parser_version": 1, "parsed_at": "2026-12-04T04:53:33Z", "rows": 0},
+ "rows": [
+
+ ]
+}

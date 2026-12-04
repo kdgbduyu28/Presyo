@@ -1,5 +1,5 @@
 {
- "doc": {"source": "psa", "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2M/2018NEW/", "period_start": "2026-07-01", "period_end": "2026-07-31", "tables": {"0042M4ARN01.px": "2026-11-04T08:22:43", "0042M4ARN02.px": "2026-11-04T08:22:43", "0042M4ARN03.px": "2026-11-04T08:22:43", "0042M4ARN04.px": "2026-11-04T08:22:43", "0042M4ARN05.px": "2026-11-04T08:22:43", "0042M4ARN06.px": "2026-11-04T08:22:43", "0042M4ARN07.px": "2026-11-04T08:22:43", "0042M4ARN08.px": "2026-11-04T08:22:44", "0042M4ARN09.px": "2026-11-04T08:22:44", "0042M4ARN10.px": "2026-11-04T08:22:44", "0042M4ARN11.px": "2026-11-04T08:22:44"}, "parser_version": 1, "parsed_at": "2026-11-04T11:41:30Z", "rows": 6873},
+ "doc": {"source": "psa", "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2M/2018NEW/", "period_start": "2026-07-01", "period_end": "2026-07-31", "tables": {"0042M4ARN01.px": "2026-12-04T09:05:35", "0042M4ARN02.px": "2026-12-04T09:05:51", "0042M4ARN03.px": "2026-12-04T09:06:03", "0042M4ARN04.px": "2026-12-04T09:06:15", "0042M4ARN05.px": "2026-12-04T09:06:28", "0042M4ARN06.px": "2026-12-04T09:06:38", "0042M4ARN07.px": "2026-12-04T09:06:49", "0042M4ARN08.px": "2026-12-04T09:07:01", "0042M4ARN09.px": "2026-12-04T09:07:12", "0042M4ARN10.px": "2026-12-04T09:07:25", "0042M4ARN11.px": "2026-12-04T09:05:20"}, "parser_version": 1, "parsed_at": "2026-12-04T04:53:15Z", "rows": 6873},
  "rows": [
   {"item": "Avocado", "cat": "fruits", "unit": "kg", "area": "010000000", "start": "2026-07-01", "end": "2026-07-31", "price": 196.25},
   {"item": "Banana, Lakatan, Medium", "cat": "fruits", "unit": "kg", "key": "banana_lakatan", "area": "010000000", "start": "2026-07-01", "end": "2026-07-31", "price": 98.13},
@@ -5208,7 +5208,7 @@
   {"item": "Pork, Liempo", "cat": "meat", "unit": "kg", "key": "pork_liempo", "area": "140000000", "start": "2026-07-01", "end": "2026-07-31", "price": 360.56},
   {"item": "Pork, Meat with Bones", "cat": "meat", "unit": "kg", "area": "140000000", "start": "2026-07-01", "end": "2026-07-31", "price": 343.8},
   {"item": "Matured Coconut, Medium", "cat": "pantry", "unit": "pc", "area": "140000000", "start": "2026-07-01", "end": "2026-07-31", "price": 47.48},
-  {"item": "Monggo, Green", "cat": "pantry", "unit": "kg", "area": "140000000", "start": "2026-07-01", "end": "2026-07-31", "price": 130.6},
+  {"item": "Monggo, Green", "cat": "pantry", "unit": "kg", "area": "140000000", "start": "2026-07-01", "end": "2026-07-31", "price": 177.81},
   {"item": "Raw Peanut, Shelled", "cat": "pantry", "unit": "kg", "area": "140000000", "start": "2026-07-01", "end": "2026-07-31", "price": 164.38},
   {"item": "Whole Corn Grain, Yellow", "cat": "pantry", "unit": "kg", "area": "140000000", "start": "2026-07-01", "end": "2026-07-31", "price": 28.71},
   {"item": "Whole Corn On The Cob, Sweet Corn", "cat": "pantry", "unit": "kg", "area": "140000000", "start": "2026-07-01", "end": "2026-07-31", "price": 72.0},
@@ -5408,7 +5408,7 @@
   {"item": "Pork, Liempo", "cat": "meat", "unit": "kg", "key": "pork_liempo", "area": "142700000", "start": "2026-07-01", "end": "2026-07-31", "price": 381.43},
   {"item": "Pork, Meat with Bones", "cat": "meat", "unit": "kg", "area": "142700000", "start": "2026-07-01", "end": "2026-07-31", "price": 367.14},
   {"item": "Matured Coconut, Medium", "cat": "pantry", "unit": "pc", "area": "142700000", "start": "2026-07-01", "end": "2026-07-31", "price": 41.43},
-  {"item": "Monggo, Green", "cat": "pantry", "unit": "kg", "area": "142700000", "start": "2026-07-01", "end": "2026-07-31", "price": 154.29},
+  {"item": "Monggo, Green", "cat": "pantry", "unit": "kg", "area": "142700000", "start": "2026-07-01", "end": "2026-07-31", "price": 295.94},
   {"item": "Raw Peanut, Shelled", "cat": "pantry", "unit": "kg", "area": "142700000", "start": "2026-07-01", "end": "2026-07-31", "price": 140.0},
   {"item": "Whole Corn Grain, Yellow", "cat": "pantry", "unit": "kg", "area": "142700000", "start": "2026-07-01", "end": "2026-07-31", "price": 28.71},
   {"item": "Young Coconut, Medium", "cat": "pantry", "unit": "pc", "area": "142700000", "start": "2026-07-01", "end": "2026-07-31", "price": 41.43},
@@ -6748,7 +6748,7 @@
   {"item": "Corn Grits, White, #12", "cat": "pantry", "unit": "kg", "area": "PH", "start": "2026-07-01", "end": "2026-07-31", "price": 49.81},
   {"item": "Corn Grits, Yellow", "cat": "pantry", "unit": "kg", "area": "PH", "start": "2026-07-01", "end": "2026-07-31", "price": 38.71},
   {"item": "Matured Coconut, Medium", "cat": "pantry", "unit": "pc", "area": "PH", "start": "2026-07-01", "end": "2026-07-31", "price": 35.46},
-  {"item": "Monggo, Green", "cat": "pantry", "unit": "kg", "area": "PH", "start": "2026-07-01", "end": "2026-07-31", "price": 124.67},
+  {"item": "Monggo, Green", "cat": "pantry", "unit": "kg", "area": "PH", "start": "2026-07-01", "end": "2026-07-31", "price": 126.92},
   {"item": "Raw Peanut, Shelled", "cat": "pantry", "unit": "kg", "area": "PH", "start": "2026-07-01", "end": "2026-07-31", "price": 129.26},
   {"item": "Raw Peanut, Shelled, Red Color, Native", "cat": "pantry", "unit": "kg", "origin": "local", "area": "PH", "start": "2026-07-01", "end": "2026-07-31", "price": 141.92},
   {"item": "Raw Peanut, Unshelled", "cat": "pantry", "unit": "kg", "area": "PH", "start": "2026-07-01", "end": "2026-07-31", "price": 114.44},
