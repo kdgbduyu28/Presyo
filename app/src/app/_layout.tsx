@@ -1,11 +1,12 @@
 import { Stack } from 'expo-router';
+import type { ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme, View } from 'react-native';
+import { Pressable, Text, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SheetProvider } from '../components/Sheet';
-import { setLang } from '../i18n';
+import { setLang, t } from '../i18n';
 import { PrefsProvider, usePrefs } from '../lib/prefs';
 import { WatchProvider } from '../lib/watch';
 import { C, setScheme } from '../theme';
@@ -42,6 +43,28 @@ function ThemedRoot() {
           </Stack>
         </SheetProvider>
       </WatchProvider>
+    </View>
+  );
+}
+
+/** Shown instead of the app when a screen throws while rendering. Uses the palette and
+ *  language the layout last set, since the providers above it are gone at this point. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: C.bg }}>
+      <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: C.text, textAlign: 'center' }}>
+        {t('Something went wrong')}
+      </Text>
+      <Text style={{ marginTop: 8, fontSize: 15, color: C.muted, textAlign: 'center', maxWidth: 360 }}>
+        {t('This screen hit an error. Try again, and if it keeps happening, restart the app.')}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void retry()}
+        style={({ pressed }) => ({ marginTop: 20, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 999, backgroundColor: C.primary, opacity: pressed ? 0.85 : 1 })}
+      >
+        <Text style={{ color: C.onPrimary, fontSize: 16, fontWeight: '600' }}>{t('Retry')}</Text>
+      </Pressable>
     </View>
   );
 }
