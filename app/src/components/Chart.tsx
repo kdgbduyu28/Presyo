@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
+import { t } from '../i18n';
 import { peso, periodLabel } from '../lib/format';
 import { C, themed } from '../theme';
 
@@ -34,7 +35,7 @@ export function Sparkline({ values, width = 64, height = 24, color = C.muted }: 
   const b = bounds(values);
   if (!b || values.filter((v) => v != null).length < 2) return <View style={{ width, height }} />;
   return (
-    <Svg width={width} height={height}>
+    <Svg width={width} height={height} aria-hidden>
       <Path d={path(values, width, height, 3, b.lo, b.hi)} stroke={color} strokeWidth={1.5} fill="none" />
     </Svg>
   );
@@ -193,7 +194,7 @@ export function StepChart({ start, end, series, height = 180 }: {
           },
           onPointerLeave: () => setHover(null),
         } : {})}
-        accessibilityLabel={`Price history from ${periodLabel(start)} to ${periodLabel(end)}`}
+        accessibilityLabel={t('Price history from {start} to {end}', { start: periodLabel(start), end: periodLabel(end) })}
       >
         {w > 0 && (
           <Svg width={w} height={height}>

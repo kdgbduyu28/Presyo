@@ -31,7 +31,7 @@ export function MarketMap({ pins, you, height = 300, style }: {
       {view ? (
         <>
           {tilesFor(view, w, height).map((tile) => (
-            <Image key={tile.key} source={{ uri: tile.url }} style={[s.tile, { left: tile.x, top: tile.y },
+            <Image key={tile.key} accessible={false} aria-hidden source={{ uri: tile.url }} style={[s.tile, { left: tile.x, top: tile.y },
               getScheme() === 'dark' && { opacity: 0.75 }]} />
           ))}
           <View style={[s.you, at(you)]} accessibilityLabel={t('You are here')} />
@@ -42,7 +42,7 @@ export function MarketMap({ pins, you, height = 300, style }: {
               <Text style={[s.labelText, p.best && { color: '#fff' }]} numberOfLines={1}>{p.label}</Text>
             </View>
           ))}
-          <Text style={s.credit} onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright').catch(() => {})}>
+          <Text style={s.credit} accessibilityRole="link" onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright').catch(() => {})}>
             © OpenStreetMap
           </Text>
         </>

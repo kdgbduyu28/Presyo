@@ -81,7 +81,7 @@ export function MedicineView() {
         <Text style={s.bold}>{t('Legal max (MRP)')}</Text>: {t('the most a drugstore may charge for a price-regulated medicine')}
         {data.mrp ? ` (${t('DOH list of {date}', { date: `${periodLabel(data.mrp.date)} ${data.mrp.date.slice(0, 4)}` })})` : ''}.{' '}
         {t('Generic name only; brands may differ.')}{' '}
-        <Text style={s.link} onPress={() => Linking.openURL('https://dpri.doh.gov.ph/').catch(() => {})}>dpri.doh.gov.ph</Text>
+        <Text style={s.link} accessibilityRole="link" onPress={() => Linking.openURL('https://dpri.doh.gov.ph/').catch(() => {})}>dpri.doh.gov.ph</Text>
       </Text>
     </View>
   );

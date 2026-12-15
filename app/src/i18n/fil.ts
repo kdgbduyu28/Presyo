@@ -6,6 +6,7 @@ export const fil: Record<string, string> = {
   // Home and navigation
   'Palengke & pump prices near you': 'Presyo sa palengke at gasolinahan malapit sa iyo',
   Settings: 'Mga Setting',
+  Close: 'Isara',
   Back: 'Bumalik',
   Change: 'Palitan',
   'Change location': 'Palitan ang lokasyon',
@@ -321,6 +322,7 @@ export const fil: Record<string, string> = {
   'In pesos at BSP’s reference rate ({date}), compared with {base}. Cards add 1–3% on foreign purchases; check that the model works on PH networks before buying abroad.':
     'Sa piso ayon sa reference rate ng BSP ({date}), kumpara sa {base}. May dagdag na 1–3% ang card sa bili sa ibang bansa; tiyaking gumagana ang modelo sa network sa PH bago bumili sa abroad.',
   'Price history': 'Kasaysayan ng presyo',
+  'Price history from {start} to {end}': 'Kasaysayan ng presyo mula {start} hanggang {end}',
   'Presyo started tracking these stores on {date}; the lines grow as prices change.':
     'Sinimulang bantayan ng Presyo ang mga tindahang ito noong {date}; hahaba ang mga linya habang nagbabago ang presyo.',
   'Each line holds a store’s price until it changes; a gap means the store stopped listing it.':

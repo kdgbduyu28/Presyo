@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions,
 import Animated, { SlideInDown, SlideInRight, SlideOutDown, SlideOutRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { C, MAX_WIDTH, themed, WIDE } from '../theme';
 
 type Open = { title?: string; body: ReactNode; onClose?: () => void } | null;
@@ -64,7 +65,7 @@ function Panel({ title, onClose, children }: { title?: string; onClose: () => vo
   return (
     <View style={StyleSheet.absoluteFill}>
       <View style={[s.backdrop, wide && s.backdropWide]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')} />
       </View>
       {/* Phones: bottom sheet. Wide screens: side panel next to the list. */}
       <View style={[s.dock, wide && s.dockWide]} pointerEvents="box-none">
@@ -75,7 +76,7 @@ function Panel({ title, onClose, children }: { title?: string; onClose: () => vo
         >
           <View style={s.head}>
             <Text style={s.title} numberOfLines={2}>{title}</Text>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
+            <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Close')}>
               <Text style={s.close}>✕</Text>
             </Pressable>
           </View>
