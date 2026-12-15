@@ -37,3 +37,8 @@ npm-debug.*
 
 # wrangler local state
 .wrangler/
+
+# Secrets and local settings
+*.keystore
+key.properties
+.claude/settings.local.json
