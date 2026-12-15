@@ -8,10 +8,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SheetProvider } from '../components/Sheet';
 import { setLang, t } from '../i18n';
+import { installErrorReporting, reportError } from '../lib/report';
 import { registerServiceWorker } from '../lib/sw';
 import { PrefsProvider, usePrefs } from '../lib/prefs';
 import { WatchProvider } from '../lib/watch';
 import { C, setScheme } from '../theme';
+
+installErrorReporting();
 
 export default function RootLayout() {
   useEffect(registerServiceWorker, []);
@@ -52,7 +55,8 @@ function ThemedRoot() {
 
 /** Shown instead of the app when a screen throws while rendering. Uses the palette and
  *  language the layout last set, since the providers above it are gone at this point. */
-export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => reportError(error), [error]);
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: C.bg }}>
       <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: C.text, textAlign: 'center' }}>
