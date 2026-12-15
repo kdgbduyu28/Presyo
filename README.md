@@ -19,6 +19,11 @@ Palengke, pump and household prices near you, from Philippine government monitor
 | Water | MWSS concessionaires (hand-maintained `data/static/water.json`) | Maynilad / Manila Water zones | quarterly |
 | Jeepney & bus fares | LTFRB (hand-maintained `data/static/fares.json`) | national | when LTFRB changes fares |
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="Presyo on a desktop browser" width="72%">
+  <img src="docs/screenshot-mobile.png" alt="Presyo on a phone" width="22%">
+</p>
+
 No backend: a Python ingest turns the published PDFs/CSVs into normalized JSON,
 and an Expo (React Native + web) app reads static files.
 
