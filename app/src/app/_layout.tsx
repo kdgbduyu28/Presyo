@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import type { ErrorBoundaryProps } from 'expo-router';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, Text, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -7,11 +8,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SheetProvider } from '../components/Sheet';
 import { setLang, t } from '../i18n';
+import { registerServiceWorker } from '../lib/sw';
 import { PrefsProvider, usePrefs } from '../lib/prefs';
 import { WatchProvider } from '../lib/watch';
 import { C, setScheme } from '../theme';
 
 export default function RootLayout() {
+  useEffect(registerServiceWorker, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
