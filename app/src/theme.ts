@@ -1,8 +1,10 @@
-import { StyleSheet } from 'react-native';
+import { createTheme } from '@kdgbduyu28/rn-kit/theme';
 
 import { t } from './i18n';
 
-export type Scheme = 'light' | 'dark';
+import type { Scheme } from '@kdgbduyu28/rn-kit/theme';
+
+export type { Scheme };
 
 const light = {
   primary: '#15803D',
@@ -57,30 +59,13 @@ const palettes: Record<Scheme, Palette> = { light, dark };
 
 /** Both palettes, for drawing outside the app's theme (the share image is always light). */
 export const PALETTES: Readonly<Record<Scheme, Palette>> = palettes;
-let current: Scheme = 'light';
 
-/** Switch palettes. The root layout calls this and remounts the tree, so
- *  every `C.x` and `themed()` style is read again with the new colors. */
-export function setScheme(scheme: Scheme) {
-  current = scheme;
-}
-
-export function getScheme(): Scheme {
-  return current;
-}
-
-/** Colors of the active palette (read at render time). */
-export const C: Palette = new Proxy({} as Palette, {
-  get: (_, key) => palettes[current][key as keyof Palette],
-});
-
-/** StyleSheet whose colors follow the active palette: `fn` runs once per palette. */
-export function themed<T extends StyleSheet.NamedStyles<T>>(fn: () => T): T {
-  const cache: Partial<Record<Scheme, T>> = {};
-  return new Proxy({} as T, {
-    get: (_, key) => (cache[current] ??= StyleSheet.create(fn()))[key as keyof T],
-  });
-}
+/**
+ * The active palette (`C`), StyleSheets built once per scheme (`themed`, in place of
+ * StyleSheet.create) and the scheme switch. Call `setScheme` before rendering; the root
+ * layout keys the tree on the scheme so every screen re-renders with it.
+ */
+export const { C, themed, setScheme, getScheme } = createTheme<Palette>(palettes);
 
 export const R = { sm: 4, md: 8, lg: 12, xl: 16, pill: 999 };
 
