@@ -44,6 +44,16 @@ cd app && npm install && npx expo start --web
 `.github/workflows/update.yml` does the same twice a day; it needs a
 `CLOUDFLARE_API_TOKEN` secret and a `CLOUDFLARE_ACCOUNT_ID` variable.
 
+### Price pages
+
+The app is a client-rendered single page, so `scripts/release.sh` also runs
+`presyo-ingest pages app/dist` after the web export. It writes plain HTML pages with no
+JavaScript under `/prices/` (one per product, plus category lists) and `/sitemap.xml`,
+from the same JSON the app reads, so every scheduled deploy refreshes them. Food not
+reported lately and gadgets with fewer than two offers get no page. An unknown `/prices/…`
+path is a 404; any other unknown path still opens the app, so don't add a `404.html` at
+the root. CI audits the built pages with Lighthouse (`lighthouserc.json`).
+
 ## Known gaps
 
 - Water and fares are typed in by hand from MWSS-RO / LTFRB announcements: both sites

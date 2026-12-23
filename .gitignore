@@ -30,6 +30,10 @@ app/.kotlin/
 # Metro
 .metro-health-check*
 
+# Lighthouse CI
+.lighthouseci/
+lighthouse/
+
 # misc
 .DS_Store
 npm-debug.*
