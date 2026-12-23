@@ -7,6 +7,8 @@
     <title>%WEB_TITLE%</title>
     <meta name="theme-color" content="#15803D" />
     <meta name="description" content="Today's prices in the Philippines: palengke food, fuel, LPG, electricity, water and fares, from official sources." />
+    <!-- Every unknown path serves this file; only the home page should be indexed as the app. -->
+    <link rel="canonical" href="https://presyo.pages.dev/" />
     <meta property="og:site_name" content="Presyo" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://presyo.pages.dev/" />
@@ -45,7 +47,7 @@
   </head>
 
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>You need to enable JavaScript to run this app. <a href="/prices/">See prices without it</a>.</noscript>
     <div id="root"></div>
   </body>
 </html>

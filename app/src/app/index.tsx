@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,7 +43,9 @@ export default function Home() {
   const [spot, setSpot] = useSpot();
   const tabs = TABS.filter((id) => id === 'today' || !prefs.hiddenTabs.includes(id));
   const start = (tabs as readonly string[]).includes(prefs.startTab) ? (prefs.startTab as Tab) : 'today';
-  const [tabState, setTab] = useState<Tab>(lastTab ?? start);
+  // The static price pages link to /?tab=fuel and so on.
+  const { tab: linked } = useLocalSearchParams<{ tab?: string }>();
+  const [tabState, setTab] = useState<Tab>(lastTab ?? ((tabs as readonly string[]).includes(linked ?? '') ? (linked as Tab) : start));
   const tab = tabs.includes(tabState) ? tabState : 'today';
   const scroller = useRef<ScrollView>(null);
   const openTab = (id: string) => {

@@ -108,6 +108,10 @@ if [[ -d dist/assets/node_modules ]]; then
   find dist -name '*.bak' -delete
 fi
 
+# Static price pages + sitemap for search engines, from the same JSON the app reads.
+echo "==> writing price pages"
+(cd "$ROOT/ingest" && uv run presyo-ingest pages "$ROOT/app/dist")
+
 if [[ "$DEPLOY" == false ]]; then
   echo "Built: $ROOT/app/dist ($(du -sh dist | cut -f1)), not deployed"
   exit 0
