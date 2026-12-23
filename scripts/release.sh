@@ -110,7 +110,12 @@ fi
 
 # Static price pages + sitemap for search engines, from the same JSON the app reads.
 echo "==> writing price pages"
-(cd "$ROOT/ingest" && uv run presyo-ingest pages "$ROOT/app/dist")
+if ! (cd "$ROOT/ingest" && uv run presyo-ingest pages "$ROOT/app/dist"); then
+  # CI builds with --no-deploy and must fail. A real deploy still ships the new prices, without the pages.
+  [[ "$DEPLOY" == false ]] && exit 1
+  rm -rf "$ROOT/app/dist/prices" "$ROOT/app/dist/sitemap.xml"
+  echo "::warning::Price pages failed to build; deploying the app without them" >&2
+fi
 
 if [[ "$DEPLOY" == false ]]; then
   echo "Built: $ROOT/app/dist ($(du -sh dist | cut -f1)), not deployed"
