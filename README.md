@@ -24,7 +24,7 @@ Palengke, pump and household prices near you, from Philippine government monitor
   <img src="docs/screenshot-mobile.png" alt="Presyo on a phone" width="22%">
 </p>
 
-No backend: a Python ingest turns the published PDFs/CSVs into normalized JSON,
+No backend for prices: a Python ingest turns the published PDFs/CSVs into normalized JSON,
 and an Expo (React Native + web) app reads static files.
 
 ```
@@ -53,6 +53,14 @@ from the same JSON the app reads, so every scheduled deploy refreshes them. Food
 reported lately and gadgets with fewer than two offers get no page. An unknown `/prices/…`
 path is a 404; any other unknown path still opens the app, so don't add a `404.html` at
 the root. CI audits the built pages with Lighthouse (`lighthouserc.json`).
+
+### Price alerts
+
+A target price is kept on the device and shown as a banner on Today. Notifications with the
+app closed are an extra opt-in on the web app: Pages Functions (`app/functions`, logic in
+`app/src/push`) keep an anonymous record in Cloudflare D1 and are asked to check it after
+every deploy. They stay hidden until the one-time setup in
+[docs/push-alerts.md](docs/push-alerts.md) is done.
 
 ## Known gaps
 
