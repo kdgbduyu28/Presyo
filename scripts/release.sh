@@ -117,6 +117,23 @@ if ! (cd "$ROOT/ingest" && uv run presyo-ingest pages "$ROOT/app/dist"); then
   echo "::warning::Price pages failed to build; deploying the app without them" >&2
 fi
 
+# Prices for the push alerts (app/src/push), computed with the app's own alert code.
+echo "==> writing alert prices"
+if ! node --experimental-strip-types scripts/alert-prices.mjs dist; then
+  [[ "$DEPLOY" == false ]] && exit 1
+  rm -f dist/data/alert-prices.json
+  echo "::warning::Alert prices failed to build; push alerts wait for the next deploy" >&2
+fi
+
+# Try bundling app/functions first: a problem there must not hold back new prices either.
+echo "==> checking Pages Functions"
+FUNCTIONS=true
+if ! "${WRANGLER[@]}" pages functions build functions --outdir "$(mktemp -d)" </dev/null; then
+  [[ "$DEPLOY" == false ]] && exit 1
+  FUNCTIONS=false
+  echo "::warning::Pages Functions failed to build; deploying without push alerts" >&2
+fi
+
 if [[ "$DEPLOY" == false ]]; then
   echo "Built: $ROOT/app/dist ($(du -sh dist | cut -f1)), not deployed"
   exit 0
@@ -129,7 +146,9 @@ if ! "${WRANGLER[@]}" pages project list </dev/null 2>/dev/null | grep -q "│ $
 fi
 
 echo "==> deploying to ${PROJECT}.pages.dev"
-"${WRANGLER[@]}" pages deploy dist --project-name "$PROJECT" --branch main --commit-dirty=true </dev/null
+# Wrangler picks up functions/ from the current folder; from the root there are none.
+[[ "$FUNCTIONS" == true ]] || cd "$ROOT"
+"${WRANGLER[@]}" pages deploy "$ROOT/app/dist" --project-name "$PROJECT" --branch main --commit-dirty=true </dev/null
 
 echo ""
 echo "Live: https://${PROJECT}.pages.dev"
