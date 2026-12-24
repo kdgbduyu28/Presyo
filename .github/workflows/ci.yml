@@ -33,3 +33,38 @@ jobs:
         run: npx tsc --noEmit
       - name: Test
         run: npm test
+
+  # Builds the site from the committed data, exactly as a deploy does, and audits the static price pages.
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: ingest/uv.lock
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: |
+          (cd ingest && uv sync --frozen)
+          (cd app && npm ci --no-audit --no-fund)
+      - name: Test the ingest and page generator
+        working-directory: ingest
+        run: uv run pytest -q
+      - name: Build
+        run: ./scripts/release.sh --no-deploy
+      - name: Lighthouse (SEO, accessibility, performance)
+        run: npx --yes @lhci/cli@0.18.0 autorun
+      - name: Keep the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: lighthouse
+          if-no-files-found: ignore
+          retention-days: 7

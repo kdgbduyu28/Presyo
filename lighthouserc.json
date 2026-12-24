@@ -1,0 +1,27 @@
+{
+  "ci": {
+    "collect": {
+      "staticDistDir": "./app/dist",
+      "url": [
+        "http://localhost/prices/",
+        "http://localhost/prices/rice/",
+        "http://localhost/prices/rice/rice-well-milled/",
+        "http://localhost/prices/fuel/diesel/",
+        "http://localhost/prices/electricity/meralco/",
+        "http://localhost/prices/gadgets/"
+      ],
+      "numberOfRuns": 3
+    },
+    "assert": {
+      "assertions": {
+        "categories:seo": ["error", { "minScore": 0.95 }],
+        "categories:accessibility": ["error", { "minScore": 0.95 }],
+        "categories:performance": ["error", { "minScore": 0.9 }]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "./lighthouse"
+    }
+  }
+}

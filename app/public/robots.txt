@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://presyo.pages.dev/sitemap.xml

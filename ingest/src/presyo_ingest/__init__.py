@@ -13,6 +13,7 @@
     presyo-ingest markets        geocode DA markets missing coordinates
     presyo-ingest all            everything above + build
     presyo-ingest build          write app/public/data from data/
+    presyo-ingest pages <dist>   write the static price pages + sitemap into a web build
     presyo-ingest health         warn about sources with no new document for too long
     (add --force to re-parse documents already on disk)
 """
@@ -54,6 +55,16 @@ def main() -> None:
         da.geocode_markets(geo.Gazetteer())
     elif cmd == "build":
         build.build()
+    elif cmd == "pages":
+        from pathlib import Path
+
+        from . import pages
+        from .paths import APP_DATA
+
+        if len(sys.argv) < 3:
+            print(__doc__)
+            sys.exit(2)
+        pages.write(APP_DATA, Path(sys.argv[2]))
     elif cmd == "health":
         health.check()
     elif cmd == "all":
