@@ -3,16 +3,20 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { peso } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
+import { usePush } from '../lib/push';
 import { useWatch } from '../lib/watch';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
+import { PushOffer } from './PushAlerts';
 
 /** "Tell me when it's ₱X or less": a target kept on this device. Today shows
- *  a banner once the price meets it (checked whenever the app opens; there's
- *  no server, so no push notification). Setting one also stars the item. */
+ *  a banner once the price meets it (checked whenever the app opens). A push
+ *  notification with the app closed is a separate opt-in (PushAlerts). Setting
+ *  a target also stars the item. */
 export function AlertControl({ id, current, unit }: { id: string; current: number | null; unit?: string }) {
   const { prefs, set } = usePrefs();
   const watch = useWatch();
+  const push = usePush();
   const target = prefs.alerts[id];
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(false);
@@ -40,7 +44,9 @@ export function AlertControl({ id, current, unit }: { id: string; current: numbe
       <View style={[s.box, met && { borderColor: C.down, backgroundColor: C.downBg }]}>
         <Text style={s.text}>
           🔔 {met ? t('Target reached:') : t('Alert at')} <Text style={s.bold}>{peso(target)}{per}</Text>
-          {' '}{met ? t('— it’s at or below your price now.') : t('or less. Shows on Today when it drops there.')}
+          {' '}{met ? t('— it’s at or below your price now.')
+            : push.status === 'on' ? t('or less. You’ll get a notification when it drops there.')
+              : t('or less. Shows on Today when it drops there.')}
         </Text>
         <View style={s.actions}>
           <Pressable onPress={() => { setDraft(String(target)); setEditing(true); }} hitSlop={6} accessibilityRole="button">
@@ -50,6 +56,7 @@ export function AlertControl({ id, current, unit }: { id: string; current: numbe
             <Text style={s.link}>{t('Remove')}</Text>
           </Pressable>
         </View>
+        <PushOffer />
       </View>
     );
   }

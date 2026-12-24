@@ -11,6 +11,7 @@ import { setLang, t } from '../i18n';
 import { installErrorReporting, reportError } from '../lib/report';
 import { registerServiceWorker } from '../lib/sw';
 import { PrefsProvider, usePrefs } from '../lib/prefs';
+import { PushProvider } from '../lib/push';
 import { WatchProvider } from '../lib/watch';
 import { C, setScheme } from '../theme';
 
@@ -22,7 +23,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <PrefsProvider>
-          <ThemedRoot />
+          <PushProvider>
+            <ThemedRoot />
+          </PushProvider>
         </PrefsProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

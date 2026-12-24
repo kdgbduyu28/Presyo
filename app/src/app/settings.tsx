@@ -3,9 +3,11 @@ import { ReactNode, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PushAlerts } from '../components/PushAlerts';
 import { Market, Meta, useJson } from '../lib/data';
 import { periodLabel } from '../lib/format';
 import { Prefs, usePrefs } from '../lib/prefs';
+import { usePush } from '../lib/push';
 import { t } from '../i18n';
 import { C, MAX_WIDTH, R, tabLabel, themed } from '../theme';
 
@@ -40,6 +42,7 @@ export default function Settings() {
   const { prefs, set, clearAll } = usePrefs();
   const markets = useJson<Market[]>('markets.json');
   const meta = useJson<Meta>('meta.json');
+  const push = usePush();
   const [confirmClear, setConfirmClear] = useState(false);
 
   const toggle = <K extends keyof Prefs>(key: K, value: string) =>
@@ -70,6 +73,12 @@ export default function Settings() {
               onChange={(theme) => set({ theme: theme as Prefs['theme'] })}
             />
           </Section>
+
+          {push.status !== 'hidden' ? (
+            <Section title={t('Price alert notifications')}>
+              <PushAlerts />
+            </Section>
+          ) : null}
 
           <Section title={t('Location')}>
             <Row label={t('Use GPS every time I open Presyo')}
@@ -151,6 +160,7 @@ export default function Settings() {
             <Pressable
               onPress={async () => {
                 if (!confirmClear) return setConfirmClear(true);
+                if (push.status === 'on') await push.turnOff();
                 await clearAll();
                 router.replace('/');
               }}
@@ -162,7 +172,9 @@ export default function Settings() {
               </Text>
             </Pressable>
             <Text style={s.hint}>
-              {t('Removes your location, starred items, basket, settings and offline copy from this device. Nothing is stored anywhere else.')}
+              {push.status === 'on'
+                ? t('Removes your location, starred items, basket, settings and offline copy from this device, and turns off notifications, which deletes your alerts from our server.')
+                : t('Removes your location, starred items, basket, settings and offline copy from this device. Nothing is stored anywhere else.')}
             </Text>
           </Section>
 

@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GadgetFile, GadgetIndex, GadgetModel, GadgetOffer, GadgetStore, useJson } from '../lib/data';
 import { peso, periodLabel } from '../lib/format';
-import { abroadRows, bestOffer, gadgetId, installment, money } from '../lib/gadgets';
+import { abroadRows, bestOffer, gadgetId, installment, money, parseGadgetId } from '../lib/gadgets';
 import { usePrefs } from '../lib/prefs';
 import { useWatch } from '../lib/watch';
 import { t } from '../i18n';
@@ -24,10 +24,25 @@ export function storeColor(stores: GadgetStore[], id: string) {
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /** Phones, tablets, Macs, watches, AirPods, consoles and new games across PH stores, with history. */
-export function GadgetsView({ wide }: { wide?: boolean }) {
+export function GadgetsView({ wide, openItem, onOpened }: {
+  wide?: boolean;
+  /** alert id to open once loaded (from a notification) */
+  openItem?: string | null; onOpened?: () => void;
+}) {
   const idx = useJson<GadgetIndex>('gadgets/index.json');
   const { prefs, set } = usePrefs();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!openItem || !idx.data) return;
+    const g = parseGadgetId(openItem);
+    const m = g && idx.data.models.find((x) => x.key === g.key);
+    if (g && m) {
+      set({ gadget: g.key, gadgetSpec: g.spec, gadgetCat: m.cat });
+      if (!wide) setOpen(true);
+    }
+    onOpened?.();
+  }, [openItem, onOpened, idx.data, set, wide]);
 
   if (idx.loading) return <Loading />;
   if (!idx.data?.models.length) return <Notice tone="warn">{t("Gadget prices aren't available right now.")}</Notice>;

@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { type OriginPref, pickVariant } from '../lib/basket';
 import { LatestFile, SeriesFile, SeriesItem, useJson } from '../lib/data';
 import { change, lastTwo, peso, pesoPrice, periodLabel, Price, UNIT_LABEL, value } from '../lib/format';
 import { activeMarkets, foodSource, km, Market, nearestMarkets, Place, PlacesFile } from '../lib/places';
@@ -20,20 +21,23 @@ import { Sheet } from './Sheet';
 
 const RECENT = 30; // periods shown in row sparklines
 
-export function FoodView({ cat, place, spot, places, markets }: {
+/** Item to open once the list has loaded (from a notification). */
+type OpenItem = { openItem?: string | null; onOpened?: () => void };
+
+export function FoodView({ cat, place, spot, places, markets, ...opening }: {
   cat: string; place: Place; spot: Spot; places: PlacesFile; markets: Market[];
-}) {
+} & OpenItem) {
   const source = foodSource(place, places.psa);
   if (!source) {
     return <Notice tone="warn">{t('No food price data covers {place} yet.', { place: placeName(place, places) })}</Notice>;
   }
-  if (source.kind === 'da') return <DaView cat={cat} spot={spot} markets={markets} places={places} />;
-  return <PsaView cat={cat} code={source.code} level={source.level} places={places} place={place} />;
+  if (source.kind === 'da') return <DaView cat={cat} spot={spot} markets={markets} places={places} {...opening} />;
+  return <PsaView cat={cat} code={source.code} level={source.level} places={places} place={place} {...opening} />;
 }
 
 // ---------------------------------------------------------------- Metro Manila
 
-function DaView({ cat, spot, markets, places }: { cat: string; spot: Spot; markets: Market[]; places: PlacesFile }) {
+function DaView({ cat, spot, markets, places, ...opening }: { cat: string; spot: Spot; markets: Market[]; places: PlacesFile } & OpenItem) {
   const { prefs } = usePrefs();
   // Favourite markets (Settings) first, then the nearest others.
   const near = useMemo(() => {
@@ -42,7 +46,8 @@ function DaView({ cat, spot, markets, places }: { cat: string; spot: Spot; marke
     const others = nearestMarkets(active.filter((m) => !prefs.favMarkets.includes(m.id)), spot.lat, spot.lng, 3);
     return [...favs, ...others].slice(0, Math.max(3, favs.length));
   }, [markets, spot, prefs.favMarkets]);
-  const [scope, setScope] = useState<string>(near[0]?.market.id ?? 'ncr');
+  // Alerts watch the Metro Manila average, so a notification opens on that.
+  const [scope, setScope] = useState<string>(opening.openItem ? 'ncr' : near[0]?.market.id ?? 'ncr');
   const path = scope === 'ncr' ? `da/index-${cat}.json` : `da/m/${scope}.json`;
   const { data, loading, error } = useJson<SeriesFile>(path);
   const market = markets.find((m) => m.id === scope);
@@ -69,6 +74,7 @@ function DaView({ cat, spot, markets, places }: { cat: string; spot: Spot; marke
           cadence="day"
           emptyHint={scope === 'ncr' ? undefined : t('DA tracks fewer items per market. Try “Metro Manila average” for the full list.')}
           compare={scope === 'ncr' ? undefined : { spot, markets }}
+          {...opening}
         />
       ) : null}
     </View>
@@ -82,9 +88,9 @@ function cityOf(m: Market, places: PlacesFile): string {
 
 // ---------------------------------------------------------------- elsewhere
 
-function PsaView({ cat, code, level, places, place }: {
+function PsaView({ cat, code, level, places, place, ...opening }: {
   cat: string; code: string; level: 'city' | 'province' | 'region'; places: PlacesFile; place: Place;
-}) {
+} & OpenItem) {
   const { data, loading, error } = useJson<SeriesFile>(`psa/${code}.json`);
   const area = level === 'city' ? placeName(place, places, { short: true }) : places.names[code] ?? code;
   const what = level === 'city' ? t('city') : level === 'province' ? t('province') : t('region');
@@ -95,21 +101,32 @@ function PsaView({ cat, code, level, places, place }: {
       <Notice>
         {t("Average retail prices for {area} {what} from the Philippine Statistics Authority. They're published monthly, about a month late. Prices at your own palengke may differ.", { area, what })}
       </Notice>
-      <ItemList file={data} cat={cat} sourceLine={`${t('{area} {what} average', { area, what })} · PSA`} cadence="month" />
+      <ItemList file={data} cat={cat} sourceLine={`${t('{area} {what} average', { area, what })} · PSA`} cadence="month" {...opening} />
     </View>
   );
 }
 
 // ---------------------------------------------------------------- list + detail
 
-function ItemList({ file, cat, sourceLine, cadence, emptyHint, compare }: {
+/** The variant of `key` that Today and the alerts use (local, imported or cheapest). */
+function preferred(items: SeriesItem[], key: string, origin: OriginPref): SeriesItem | null {
+  type Row = { origin?: string; last: Price; it: SeriesItem; variants?: Omit<Row, 'variants'>[] };
+  const rows: Row[] = [];
+  for (const it of items) {
+    if (it.key !== key || rows.some((r) => r.origin === it.origin)) continue;
+    rows.push({ origin: it.origin, last: it.s[lastTwo(it.s).lastIdx] ?? null, it });
+  }
+  return rows.length ? pickVariant<Row>({ ...rows[0], variants: rows.slice(1) }, origin).it : null;
+}
+
+function ItemList({ file, cat, sourceLine, cadence, emptyHint, compare, openItem, onOpened }: {
   file: SeriesFile;
   cat: string;
   sourceLine: string;
   cadence: 'day' | 'month';
   emptyHint?: string;
   compare?: { spot: Spot; markets: Market[] };
-}) {
+} & OpenItem) {
   const [open, setOpen] = useState<SeriesItem | null>(null);
   const watch = useWatch();
   const { prefs } = usePrefs();
@@ -122,6 +139,12 @@ function ItemList({ file, cat, sourceLine, cadence, emptyHint, compare }: {
       .sort((a, b) => Number(!a.key) - Number(!b.key) || a.item.localeCompare(b.item)
         || rank(a.origin) - rank(b.origin));
   }, [file, cat, cadence, prefs.origin]);
+
+  useEffect(() => {
+    if (!openItem) return;
+    setOpen(preferred(items, openItem, prefs.origin));
+    onOpened?.();
+  }, [openItem, onOpened, items, prefs.origin]);
 
   const latestIdx = Math.max(-1, ...items.map((it) => lastTwo(it.s).lastIdx));
   const asOf = latestIdx >= 0 ? file.periods[latestIdx] : null;

@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,12 +18,14 @@ import { PowerView } from '../components/PowerView';
 import { Sheet } from '../components/Sheet';
 import { TodayView } from '../components/TodayView';
 import { WaterView } from '../components/WaterView';
+import { alertScope } from '../lib/alerts';
 import { Market, Meta, PlacesFile, useJson } from '../lib/data';
 import { periodLabel } from '../lib/format';
 import { locate, Spot, useSpot } from '../lib/location';
 import { placeName } from '../lib/names';
-import { nearestPlace } from '../lib/places';
+import { foodSource, nearestPlace } from '../lib/places';
 import { usePrefs, withRecent } from '../lib/prefs';
+import { usePush } from '../lib/push';
 import { t } from '../i18n';
 import { C, MAX_WIDTH, R, tabLabel, themed, WIDE } from '../theme';
 
@@ -34,6 +36,7 @@ type Tab = (typeof TABS)[number];
 // Survive the remount that a theme change or "clear data" does.
 let lastTab: Tab | null = null;
 let gpsRefreshed = false;
+let alertOpened = false;
 
 export default function Home() {
   const insets = useSafeAreaInsets();
@@ -43,8 +46,14 @@ export default function Home() {
   const [spot, setSpot] = useSpot();
   const tabs = TABS.filter((id) => id === 'today' || !prefs.hiddenTabs.includes(id));
   const start = (tabs as readonly string[]).includes(prefs.startTab) ? (prefs.startTab as Tab) : 'today';
-  // The static price pages link to /?tab=fuel and so on.
-  const { tab: linked } = useLocalSearchParams<{ tab?: string }>();
+  // The static price pages link to /?tab=fuel and so on; a price notification adds &alert=<item>.
+  const { tab: linked, alert } = useLocalSearchParams<{ tab?: string; alert?: string }>();
+  const [openItem, setOpenItem] = useState<string | null>(
+    !alertOpened && (tabs as readonly string[]).includes(linked ?? '') ? alert ?? null : null);
+  const itemOpened = useCallback(() => {
+    alertOpened = true;
+    setOpenItem(null);
+  }, []);
   const [tabState, setTab] = useState<Tab>(lastTab ?? ((tabs as readonly string[]).includes(linked ?? '') ? (linked as Tab) : start));
   const tab = tabs.includes(tabState) ? tabState : 'today';
   const scroller = useRef<ScrollView>(null);
@@ -69,6 +78,13 @@ export default function Home() {
     () => (spot && places.data ? nearestPlace(places.data.rows, spot.lat, spot.lng)?.place ?? null : null),
     [spot, places.data],
   );
+
+  // Notifications follow the same area's prices as Today.
+  const { setPlace } = usePush();
+  const alertPlace = here && places.data ? alertScope(foodSource(here, places.data.psa)) : undefined;
+  useEffect(() => {
+    if (alertPlace !== undefined) setPlace(alertPlace);
+  }, [alertPlace, setPlace]);
 
   const pick = (sp: Spot, label?: { code: string; name: string }) => {
     setSpot(sp);
@@ -97,13 +113,13 @@ export default function Home() {
       ) : tab === 'forex' ? (
         <ForexView wide={wide} />
       ) : tab === 'gadgets' ? (
-        <GadgetsView wide={wide} />
+        <GadgetsView wide={wide} openItem={openItem} onOpened={itemOpened} />
       ) : tab === 'medicine' ? (
         <MedicineView />
       ) : tab === 'fuel' ? (
         <FuelView place={here} spot={spot} places={places.data!} wide={wide} />
       ) : (
-        <FoodView cat={tab} place={here} spot={spot} places={places.data!} markets={markets.data!} />
+        <FoodView cat={tab} place={here} spot={spot} places={places.data!} markets={markets.data!} openItem={openItem} onOpened={itemOpened} />
       )}
       <Text style={s.footer}>
         {t('Data from DA Bantay Presyo, PSA OpenSTAT, DOE (pump prices, LPG, price notices, electricity), DTI (SRP), Meralco, MWSS, LTFRB, BSP (exchange rates), DOH (medicine) and store websites (gadgets)')}

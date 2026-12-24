@@ -352,6 +352,31 @@ export const fil: Record<string, string> = {
   'Set alert': 'I-set ang abiso',
   Cancel: 'Kanselahin',
   'Now {price}': 'Ngayon {price}',
+  'or less. You’ll get a notification when it drops there.': 'o mas mura. May matatanggap kang notification kapag bumaba na roon.',
+
+  // Price alert notifications
+  'Price alert notifications': 'Notification ng abiso sa presyo',
+  'On iPhone and iPad, notifications only work once Presyo is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there. Set your alerts again there, since it keeps its own list.':
+    'Sa iPhone at iPad, gumagana lang ang notification kapag nasa Home Screen mo ang Presyo: i-tap ang Share, saka “Add to Home Screen”, at doon ito buksan. I-set ulit doon ang mga abiso mo dahil may sarili itong listahan.',
+  'Notifications are blocked for Presyo. Allow them in your browser’s site settings, then reopen this page.':
+    'Naka-block ang notification ng Presyo. Payagan ito sa site settings ng browser mo, saka buksan ulit ang page na ito.',
+  'On. You’ll get one notification when an item reaches your target, and another only if it goes above it and drops again.':
+    'Naka-on. Isang notification ang matatanggap mo kapag naabot ng item ang target mo, at mauulit lang kung tumaas muna ito at bumaba ulit.',
+  'Get a notification when an item reaches your target, even with Presyo closed.':
+    'Makatanggap ng notification kapag naabot ng item ang target mo, kahit nakasara ang Presyo.',
+  'What our server keeps while this is on: this browser’s push address, your alert items and targets, the province or city whose prices you follow, your local/imported choice and language. No name, email or exact location. Turning it off deletes all of it.':
+    'Ang itinatago ng server namin habang naka-on ito: push address ng browser na ito, mga item at target ng abiso mo, ang probinsya o lungsod na sinusundan mo ang presyo, ang pili mong lokal/imported at wika. Walang pangalan, email o eksaktong lokasyon. Buburahin lahat ng ito kapag in-off mo.',
+  'Notifications cover your {n} newest alerts.': 'Sakop ng notification ang {n} pinakabagong abiso mo.',
+  'That didn’t work. Check your connection and try again.': 'Hindi gumana. Tingnan ang koneksyon mo at subukan ulit.',
+  'Turn off and delete': 'I-off at burahin',
+  'Turn on notifications': 'I-on ang notification',
+  'Also notify me when Presyo is closed': 'Abisuhan din ako kahit nakasara ang Presyo',
+  '{item} is now {price}': '{price} na ang {item}',
+  'At or below your {target} target.': 'Pasok sa target mong {target}.',
+  'and {n} more': 'at {n} pa',
+  '{n} items reached your target price': '{n} item ang umabot sa target na presyo mo',
+  'Price notifications are on': 'Naka-on na ang notification ng presyo',
+  "We'll tell you here when an item reaches your target price.": 'Dito ka namin sasabihan kapag naabot ng item ang target na presyo mo.',
 
   // Location picker
   'Use my location': 'Gamitin ang lokasyon ko',
@@ -425,6 +450,8 @@ export const fil: Record<string, string> = {
   'Clear saved data': 'Burahin ang naka-save na data',
   'Removes your location, starred items, basket, settings and offline copy from this device. Nothing is stored anywhere else.':
     'Buburahin sa device na ito ang lokasyon, mga naka-star na item, basket, setting at offline na kopya. Wala kaming iniimbak sa ibang lugar.',
+  'Removes your location, starred items, basket, settings and offline copy from this device, and turns off notifications, which deletes your alerts from our server.':
+    'Buburahin sa device na ito ang lokasyon, mga naka-star na item, basket, setting at offline na kopya, at io-off ang notification, na magbubura sa mga abiso mo sa server namin.',
   Contact: 'Makipag-ugnayan',
   'Contact me': 'Kontakin ako',
   'Wrong price, missing item or an idea?': 'Maling presyo, kulang na item o may mungkahi?',
