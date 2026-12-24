@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { foodPrices, type Prices } from '../lib/alerts';
 import { GadgetFile, GadgetIndex, GadgetModel, load, SummaryItem, useJson } from '../lib/data';
-import { value } from '../lib/format';
 import { bestOffer, metAlerts, parseGadgetId } from '../lib/gadgets';
 import { usePrefs } from '../lib/prefs';
 import { useWatch } from '../lib/watch';
@@ -49,9 +49,9 @@ export function TodayGadgets({ food, onOpenTab }: { food: SummaryItem[]; onOpenT
   const picks = useGadgetPicks(ids);
   const storeName = (id?: string) => idx.data?.stores.find((s) => s.id === id)?.name ?? '';
 
-  const prices: Record<string, number | null> = {};
+  // Same prices as the push notifications (lib/alerts.ts).
+  const prices: Prices = foodPrices(food, prefs.origin);
   for (const p of picks) prices[p.id] = p.price;
-  for (const it of food) if (it.key) prices[it.key] = value(it.last);
   const met = metAlerts(prefs.alerts, prices);
   const labelOf = (id: string) => {
     const p = picks.find((x) => x.id === id);
