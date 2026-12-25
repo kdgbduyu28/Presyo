@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
@@ -46,6 +46,11 @@ function ThemedRoot() {
   useEffect(() => {
     if (Platform.OS === 'web') document.documentElement.lang = prefs.lang;
   }, [prefs.lang]);
+  // expo-router leaves the page title alone, so it is set here.
+  const pathname = usePathname();
+  useEffect(() => {
+    if (Platform.OS === 'web') document.title = pathname === '/settings' ? `${t('Settings')} · Presyo` : 'Presyo';
+  }, [pathname, prefs.lang]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   return (
     <View key={`${scheme}-${prefs.lang}-${epoch}`} style={{ flex: 1, backgroundColor: C.bg }}>
