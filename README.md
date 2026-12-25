@@ -62,6 +62,20 @@ app closed are an extra opt-in on the web app: Pages Functions (`app/functions`,
 every deploy. They stay hidden until the one-time setup in
 [docs/push-alerts.md](docs/push-alerts.md) is done.
 
+### Tests
+
+In `app/`: `npm test` runs the unit tests. The browser tests (Playwright, `app/e2e`) open the
+built app with small made-up prices and check the tabs, search, alerts, settings, failed loads
+and WCAG 2.1 AA with axe. They block every request to other sites:
+
+```bash
+npx playwright install chromium   # once
+npm run build:web && npm run test:e2e
+```
+
+CI runs both on every pull request. A data file with a new shape needs the same change in
+`app/e2e/data.mjs`.
+
 ## Known gaps
 
 - Water and fares are typed in by hand from MWSS-RO / LTFRB announcements: both sites
