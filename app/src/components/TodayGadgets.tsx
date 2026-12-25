@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { foodPrices, type Prices } from '../lib/alerts';
-import { GadgetFile, GadgetIndex, GadgetModel, load, SummaryItem, useJson } from '../lib/data';
+import { GadgetFile, GadgetIndex, GadgetModel, load, SummaryItem, useJson, useRound } from '../lib/data';
 import { bestOffer, metAlerts, parseGadgetId } from '../lib/gadgets';
 import { usePrefs } from '../lib/prefs';
 import { useWatch } from '../lib/watch';
@@ -20,6 +20,7 @@ type Pick = { id: string; name: string; spec: string; price: number | null; stor
 function useGadgetPicks(ids: string[]): Pick[] {
   const [picks, setPicks] = useState<Pick[]>([]);
   const wanted = ids.join(',');
+  const fetched = useRound();
   useEffect(() => {
     let live = true;
     const parsed = ids.map((id) => ({ id, ...parseGadgetId(id)! }));
@@ -39,7 +40,7 @@ function useGadgetPicks(ids: string[]): Pick[] {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wanted]);
+  }, [wanted, fetched]);
   return picks;
 }
 

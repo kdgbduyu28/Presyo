@@ -22,6 +22,8 @@ export type LoaderOptions = {
 
 export function createLoader({ fetch, keep, read, write }: LoaderOptions) {
   const cache = new Map<string, Promise<unknown>>();
+  /** when the oldest file in `cache` was asked for */
+  let since = 0;
 
   async function download(path: string): Promise<unknown> {
     const r = await fetch(path);
@@ -45,17 +47,31 @@ export function createLoader({ fetch, keep, read, write }: LoaderOptions) {
     }
   }
 
-  return function load<T>(path: string): Promise<T> {
+  function load<T>(path: string): Promise<T> {
     let p = cache.get(path);
     if (!p) {
+      if (!cache.size) since = Date.now();
       p = download(path).catch(async (e) => {
         const copy = await saved(path);
         if (copy) return copy.data;
         throw e;
       });
-      p.catch(() => cache.delete(path)); // so the next call tries again
+      const mine = p;
+      // so the next call tries again
+      p.catch(() => {
+        if (cache.get(path) === mine) cache.delete(path);
+      });
       cache.set(path, p);
     }
     return p as Promise<T>;
-  };
+  }
+
+  /** Forgets everything loaded once the oldest of it is `maxAge` ms old, so it is fetched anew. */
+  function expire(maxAge: number, now = Date.now()): boolean {
+    if (!cache.size || now - since < maxAge) return false;
+    cache.clear();
+    return true;
+  }
+
+  return { load, expire };
 }

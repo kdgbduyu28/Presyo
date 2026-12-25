@@ -10,6 +10,7 @@ import { SheetProvider } from '../components/Sheet';
 import { heading } from '../lib/a11y';
 import { setLang, t } from '../i18n';
 import { installErrorReporting, reportError } from '../lib/report';
+import { refreshOnReturn } from '../lib/data';
 import { registerServiceWorker } from '../lib/sw';
 import { PrefsProvider, usePrefs } from '../lib/prefs';
 import { PushProvider } from '../lib/push';
@@ -20,6 +21,7 @@ installErrorReporting();
 
 export default function RootLayout() {
   useEffect(registerServiceWorker, []);
+  useEffect(refreshOnReturn, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

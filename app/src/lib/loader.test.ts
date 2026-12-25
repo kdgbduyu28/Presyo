@@ -8,7 +8,7 @@ const HTML = '<!DOCTYPE html><html></html>';
 /** A loader over a fake site; `site[path]` is a body, or an Error for no connection. */
 function setup(site: Record<string, string | Error>, disk: Record<string, string> = {}) {
   let calls = 0;
-  const load = createLoader({
+  const { load, expire } = createLoader({
     fetch: async (path) => {
       calls++;
       const body = site[path];
@@ -19,7 +19,7 @@ function setup(site: Record<string, string | Error>, disk: Record<string, string
     read: async (path) => disk[path] ?? null,
     write: async (path, body) => { disk[path] = body; },
   });
-  return { load, site, disk, calls: () => calls };
+  return { load, expire, site, disk, calls: () => calls };
 }
 
 test('a file is fetched once and kept for offline use', async () => {
@@ -62,4 +62,15 @@ test('a file the site does not have is told apart from no connection', async () 
 test('a damaged saved copy does not hide why the load failed', async () => {
   const s = setup({ 'small.json': new Error('Failed to fetch') }, { 'small.json': HTML });
   await assert.rejects(s.load('small.json'), /Failed to fetch/);
+});
+
+test('files are fetched anew once they are old, not before', async () => {
+  const s = setup({ 'big.json': '1' });
+  assert.equal(s.expire(1000), false); // nothing loaded yet
+  await s.load('big.json');
+  s.site['big.json'] = '2';
+  assert.equal(s.expire(60_000), false);
+  assert.equal(await s.load('big.json'), 1);
+  assert.equal(s.expire(60_000, Date.now() + 61_000), true);
+  assert.equal(await s.load('big.json'), 2);
 });
