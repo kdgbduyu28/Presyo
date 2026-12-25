@@ -194,7 +194,7 @@ export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?
 
 const s = themed(() => ({
   row: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48,
     paddingVertical: 12, paddingHorizontal: 16,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line,
   },
