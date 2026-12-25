@@ -5,6 +5,7 @@ import { FuelFile, useJson } from '../lib/data';
 import { peso, pesoPrice, pesoRange, rangeLabel } from '../lib/format';
 import { FuelSummary, isStale, previousPrice, summarizeFuel, weekBefore } from '../lib/fuel';
 import type { Spot } from '../lib/location';
+import { heading } from '../lib/a11y';
 import { placeName } from '../lib/names';
 import { fuelArea, Place, PlacesFile } from '../lib/places';
 import { t } from '../i18n';
@@ -105,7 +106,7 @@ export function FuelView({ place, spot, places, wide }: { place: Place; spot: Sp
             <View style={{ marginTop: 16 }}>
               <Chart periods={weeks.map((w) => w.start)} values={weeks.map((w) => summarizeFuel(w.rows, sel.key)?.main ?? null)} />
             </View>
-            <Text style={[s.h3, { marginTop: 20 }]}>{t('By brand · lowest to highest')}</Text>
+            <Text style={[s.h3, { marginTop: 20 }]} {...heading(3)}>{t('By brand · lowest to highest')}</Text>
             {sel.brands.map((b) => (
               <View key={b.brand} style={s.brandRow}>
                 <Text style={s.brand}>{b.brand}</Text>

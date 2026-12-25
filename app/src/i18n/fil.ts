@@ -390,11 +390,13 @@ export const fil: Record<string, string> = {
   'Use my location': 'Gamitin ang lokasyon ko',
   'You can search for your city instead.': 'Puwede mong hanapin na lang ang lungsod mo.',
   'Use {place}': 'Gamitin ang {place}',
+  'No city or town matches “{q}”.': 'Walang lungsod o bayan na tugma sa “{q}”.',
   'or choose your city / town': 'o piliin ang lungsod / bayan mo',
   'e.g. Quezon City, Cebu, Tagum': 'hal. Quezon City, Cebu, Tagum',
   'Search city or town': 'Hanapin ang lungsod o bayan',
 
-  'You are here': 'Nandito ka',
+  'Map of {n} markets near you, with the prices listed on this page':
+    'Mapa ng {n} palengke malapit sa iyo; nakalista rin sa pahinang ito ang mga presyo',
   '* missing some items': '* kulang ang ilang item',
 
   // Compare
@@ -485,6 +487,26 @@ export const fil: Record<string, string> = {
   'DOH medicine prices': 'Presyo ng gamot ng DOH',
   'Water rates (checked)': 'Singil sa tubig (sinuri)',
   'Jeepney & bus fares (checked)': 'Pamasahe sa jeep at bus (sinuri)',
+
+  // Read out by screen readers
+  Loading: 'Naglo-load',
+  Sections: 'Mga seksyon',
+  'up {pct}': 'tumaas ng {pct}',
+  'down {pct}': 'bumaba ng {pct}',
+  Market: 'Palengke',
+  'Chart period': 'Saklaw ng tsart',
+  'last {n} days': 'huling {n} araw',
+  Currency: 'Pera',
+  Vehicle: 'Sasakyan',
+  Category: 'Kategorya',
+  Version: 'Bersyon',
+  'Water company': 'Kompanya ng tubig',
+  'Medicine list': 'Listahan ng gamot',
+  'Price chart, {from} to {to}.': 'Tsart ng presyo, {from} hanggang {to}.',
+  'Started at {price} on {date}.': 'Nagsimula sa {price} noong {date}.',
+  'Lowest {price} on {date}.': 'Pinakamababa {price} noong {date}.',
+  'Highest {price} on {date}.': 'Pinakamataas {price} noong {date}.',
+  'Latest {price} on {date}.': 'Pinakabago {price} noong {date}.',
 
   // Charts
   'No history yet.': 'Wala pang nakaraang presyo.',

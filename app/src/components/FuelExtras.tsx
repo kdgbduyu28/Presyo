@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { AdjustFile, AdjustWeek, LpgFile, LpgMonthly, useJson } from '../lib/data';
 import { parseAmount, peso, pesoPrice, pesoRange, periodLabel, rangeLabel, value } from '../lib/format';
 import type { Spot } from '../lib/location';
+import { heading } from '../lib/a11y';
 import { placeName } from '../lib/names';
 import { lpgArea, NCR, Place, PlacesFile } from '../lib/places';
 import { usePrefs } from '../lib/prefs';
@@ -37,7 +38,7 @@ export function AdjustmentBanner({ week, compact }: { week: AdjustWeek; compact?
   const n = Math.max(...order.map((k) => week.products[k].n));
   return (
     <View style={[s.banner, compact && { marginHorizontal: 0 }]}>
-      <Text style={s.bannerTitle}>{t('Pump price changes · week of {dates}', { dates: rangeLabel(week.start, week.end) })}</Text>
+      <Text style={s.bannerTitle} {...heading(2)}>{t('Pump price changes · week of {dates}', { dates: rangeLabel(week.start, week.end) })}</Text>
       <View style={s.bannerRow}>
         {order.map((k) => {
           const v = week.products[k].median;
@@ -110,7 +111,7 @@ export function LpgSection({ place, spot, places }: { place: Place; spot: Spot; 
       </Card>
       <Sheet open={open} onClose={() => setOpen(false)} title={t('LPG, 11 kg tank')}>
         <Text style={s.caption}>{name} · {t('DOE monthly monitoring, {month}', { month: periodLabel(month.start.slice(0, 7)) })}</Text>
-        <Text style={[s.h3, { marginTop: 14 }]}>{t('By brand · lowest to highest')}</Text>
+        <Text style={[s.h3, { marginTop: 14 }]} {...heading(3)}>{t('By brand · lowest to highest')}</Text>
         {summary.brands.map((b) => (
           <View key={b.brand} style={s.brandRow}>
             <Text style={s.brand}>{b.brand}</Text>
@@ -119,7 +120,7 @@ export function LpgSection({ place, spot, places }: { place: Place; spot: Spot; 
         ))}
         {monthly.data ? (
           <View style={{ marginTop: 20 }}>
-            <Text style={s.h3}>{t("Metro Manila (middle of DOE's price range)")}</Text>
+            <Text style={s.h3} {...heading(3)}>{t("Metro Manila (middle of DOE's price range)")}</Text>
             <Chart periods={monthly.data.periods} values={monthly.data.s.map((r) => (r[0] + r[1]) / 2)} />
           </View>
         ) : null}
@@ -139,12 +140,12 @@ export function TripCost({ pricePerLiter }: { pricePerLiter: number }) {
   const cost = d && e ? (d / e) * pricePerLiter : null;
   return (
     <View style={s.trip}>
-      <Text style={s.h3}>{t('Trip cost')}</Text>
+      <Text style={s.h3} {...heading(3)}>{t('Trip cost')}</Text>
       <View style={s.tripRow}>
         <Field label={t('Distance (km)')} value={km} onChange={setKm} />
         <Field label={t('Mileage (km/L)')} value={kmpl} onChange={setKmpl} />
       </View>
-      <Text style={s.tripResult}>{cost != null ? `≈ ${peso(cost)}` : '—'}</Text>
+      <Text style={s.tripResult} aria-live="polite">{cost != null ? `≈ ${peso(cost)}` : '—'}</Text>
       <Text style={s.caption}>{t('At {price}/L. Mileage: ~10–14 km/L for a small car, 30–40 for a motorcycle.', { price: peso(pricePerLiter) })}</Text>
     </View>
   );
@@ -186,7 +187,7 @@ const s = themed(() => ({
   tripResult: { fontSize: 24, fontWeight: '800', color: C.text, marginTop: 10, fontVariant: ['tabular-nums'] },
   fieldLabel: { fontSize: 12, color: C.muted, marginBottom: 4 },
   input: {
-    borderWidth: 1, borderColor: C.line, borderRadius: R.md, paddingHorizontal: 10, paddingVertical: 8,
+    borderWidth: 1, borderColor: C.faint, borderRadius: R.md, paddingHorizontal: 10, minHeight: 44,
     fontSize: 16, color: C.text, backgroundColor: C.card,
   },
 }));

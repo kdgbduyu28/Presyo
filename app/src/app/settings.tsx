@@ -1,10 +1,11 @@
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { ReactNode, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LoadFailed } from '../components/bits';
+import { LoadFailed, Toggle } from '../components/bits';
 import { PushAlerts } from '../components/PushAlerts';
+import { heading, linkTo, pressedButton, useFocusOnMount } from '../lib/a11y';
 import { Market, Meta, useJson } from '../lib/data';
 import { parseAmount, periodLabel } from '../lib/format';
 import { Prefs, usePrefs } from '../lib/prefs';
@@ -45,6 +46,7 @@ export default function Settings() {
   const meta = useJson<Meta>('meta.json');
   const push = usePush();
   const [confirmClear, setConfirmClear] = useState(false);
+  const back = useFocusOnMount();
 
   const toggle = <K extends keyof Prefs>(key: K, value: string) =>
     set((p) => {
@@ -54,13 +56,14 @@ export default function Settings() {
 
   return (
     <View style={[s.screen, { paddingTop: insets.top }]}>
-      <View style={s.column}>
+      <Stack.Screen options={{ title: `${t('Settings')} · Presyo` }} />
+      <View style={s.column} role="main">
         <View style={s.header}>
-          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12}
+          <Pressable ref={back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={s.backButton}
             accessibilityRole="button" accessibilityLabel={t('Back')}>
             <Text style={s.back}>‹ {t('Back')}</Text>
           </Pressable>
-          <Text style={s.title}>{t('Settings')}</Text>
+          <Text style={s.title} {...heading(1)}>{t('Settings')}</Text>
         </View>
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
           <Section title={t('Language')} hint={t('Labels and headings. Market items use their Filipino names where DA and PSA give them.')}>
@@ -84,12 +87,11 @@ export default function Settings() {
           <Section title={t('Location')}>
             <Row label={t('Use GPS every time I open Presyo')}
               hint={t('Only after you\'ve used “Use my location” once. Otherwise your chosen city stays.')}>
-              <Switch value={prefs.gpsOnOpen} onValueChange={(gpsOnOpen) => set({ gpsOnOpen })}
-                trackColor={{ true: C.primary, false: C.faint }} thumbColor={C.card} />
+              <Toggle label={t('Use GPS every time I open Presyo')} value={prefs.gpsOnOpen} onChange={(gpsOnOpen) => set({ gpsOnOpen })} />
             </Row>
             {prefs.recent.length ? (
               <Row label={t('Recent places: {list}', { list: prefs.recent.map((r) => r.name).join(', ') })}>
-                <Pressable onPress={() => set({ recent: [] })} accessibilityRole="button">
+                <Pressable onPress={() => set({ recent: [] })} style={s.linkButton} accessibilityRole="button">
                   <Text style={s.link}>{t('Clear')}</Text>
                 </Pressable>
               </Row>
@@ -104,9 +106,8 @@ export default function Settings() {
           <Section title={t('Tabs')} hint={t('Hide the tabs you never use.')}>
             {TAB_IDS.filter((id) => id !== 'today').map((id) => (
               <Row key={id} label={tabLabel(id)}>
-                <Switch value={!prefs.hiddenTabs.includes(id)} onValueChange={() => toggle('hiddenTabs', id)}
-                  trackColor={{ true: C.primary, false: C.faint }} thumbColor={C.card}
-                  accessibilityLabel={t('Show {tab} tab', { tab: tabLabel(id) })} />
+                <Toggle label={t('Show {tab} tab', { tab: tabLabel(id) })} value={!prefs.hiddenTabs.includes(id)}
+                  onChange={() => toggle('hiddenTabs', id)} />
               </Row>
             ))}
           </Section>
@@ -114,13 +115,13 @@ export default function Settings() {
           <Section title={t('Fuel')} hint={t('Your fuel shows first on Today; mileage fills the trip calculator.')}>
             <Chips value={prefs.fuel} options={FUELS} onChange={(fuel) => set({ fuel })} />
             <Row label={t('Mileage (km per liter)')}>
-              <NumberField value={prefs.kmpl} onChange={(kmpl) => set({ kmpl })} />
+              <NumberField label={t('Mileage (km per liter)')} value={prefs.kmpl} onChange={(kmpl) => set({ kmpl })} />
             </Row>
           </Section>
 
           <Section title={t('Electricity')} hint={t('Pick your utility in the Electricity tab.')}>
             <Row label={t('Usual monthly use (kWh)')}>
-              <NumberField value={prefs.kwh} onChange={(kwh) => set({ kwh })} />
+              <NumberField label={t('Usual monthly use (kWh)')} value={prefs.kwh} onChange={(kwh) => set({ kwh })} />
             </Row>
           </Section>
 
@@ -142,13 +143,12 @@ export default function Settings() {
           <Section title={t('Basket')} hint={t('Markets within this distance are compared; favourites always are.')}>
             <Chips value={String(prefs.basketKm)} options={[5, 10, 15, 20, 30].map((k) => [String(k), `${k} km`] as [string, string])}
               onChange={(k) => set({ basketKm: Number(k) })} />
-            <Text style={s.sub}>{t('Favourite markets (Metro Manila)')}</Text>
+            <Text style={s.sub} {...heading(3)}>{t('Favourite markets (Metro Manila)')}</Text>
             {markets.error ? <LoadFailed files={[markets]} /> : null}
             {(markets.data ?? []).map((m) => (
               <Row key={m.id} label={m.name.split('/')[0]}>
-                <Switch value={prefs.favMarkets.includes(m.id)} onValueChange={() => toggle('favMarkets', m.id)}
-                  trackColor={{ true: C.star, false: C.faint }} thumbColor={C.card}
-                  accessibilityLabel={t('Favourite {market}', { market: m.name })} />
+                <Toggle label={t('Favourite {market}', { market: m.name })} value={prefs.favMarkets.includes(m.id)}
+                  onChange={() => toggle('favMarkets', m.id)} color={C.star} />
               </Row>
             ))}
           </Section>
@@ -169,7 +169,7 @@ export default function Settings() {
               style={[s.danger, confirmClear && s.dangerOn]}
               accessibilityRole="button"
             >
-              <Text style={[s.dangerText, confirmClear && { color: C.onPrimary }]}>
+              <Text aria-live="polite" style={[s.dangerText, confirmClear && { color: C.onPrimary }]}>
                 {confirmClear ? t('Tap again to erase everything') : t('Clear saved data')}
               </Text>
             </Pressable>
@@ -181,8 +181,8 @@ export default function Settings() {
           </Section>
 
           <Section title={t('Contact')}>
-            <Pressable onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}?subject=Presyo`).catch(() => {})}
-              style={[s.row, { borderBottomWidth: 0 }]} accessibilityRole="link">
+            <Pressable {...linkTo(`mailto:${CONTACT_EMAIL}?subject=Presyo`)}
+              style={[s.row, { borderBottomWidth: 0 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={s.label}>{t('Contact me')}</Text>
                 <Text style={s.rowHint}>{t('Wrong price, missing item or an idea?')} {CONTACT_EMAIL}</Text>
@@ -203,9 +203,9 @@ export default function Settings() {
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>{title}</Text>
+      <Text style={s.sectionTitle} {...heading(2)}>{title}</Text>
       {hint ? <Text style={s.hint}>{hint}</Text> : null}
-      <View style={s.card}>{children}</View>
+      <View style={s.card} role="group" aria-label={title}>{children}</View>
     </View>
   );
 }
@@ -231,7 +231,7 @@ function Segmented({ value, options, onChange }: {
         const on = id === value;
         return (
           <Pressable key={id} onPress={() => onChange(id)} style={[s.segItem, on && s.segOn]}
-            accessibilityRole="button" accessibilityState={{ selected: on }}>
+            {...pressedButton(on)}>
             <Text style={[s.segText, on && s.segTextOn]}>{label}</Text>
           </Pressable>
         );
@@ -249,7 +249,7 @@ function Chips({ value, options, onChange }: {
         const on = id === value;
         return (
           <Pressable key={id} onPress={() => onChange(id)} style={[s.chip, on && s.chipOn]}
-            accessibilityRole="button" accessibilityState={{ selected: on }}>
+            {...pressedButton(on)}>
             <Text style={[s.chipText, on && s.segTextOn]}>{label}</Text>
           </Pressable>
         );
@@ -258,7 +258,7 @@ function Chips({ value, options, onChange }: {
   );
 }
 
-function NumberField({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+function NumberField({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
   const [text, setText] = useState(String(value));
   return (
     <TextInput
@@ -270,6 +270,7 @@ function NumberField({ value, onChange }: { value: number; onChange: (n: number)
       }}
       keyboardType="decimal-pad"
       style={s.input}
+      accessibilityLabel={label}
       selectTextOnFocus
     />
   );
@@ -278,7 +279,8 @@ function NumberField({ value, onChange }: { value: number; onChange: (n: number)
 const s = themed(() => ({
   screen: { flex: 1, backgroundColor: C.bg, alignItems: 'center' },
   column: { flex: 1, width: '100%', maxWidth: MAX_WIDTH },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 6 },
+  backButton: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
   back: { color: C.primary, fontSize: 16, fontWeight: '600' },
   title: { fontSize: 22, fontWeight: '800', color: C.text },
   section: { marginHorizontal: 16, marginTop: 16 },
@@ -290,27 +292,28 @@ const s = themed(() => ({
     borderWidth: StyleSheet.hairlineWidth, borderColor: C.line,
   },
   row: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8,
+    flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingVertical: 4,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line,
   },
   label: { fontSize: 15, color: C.text },
   rowHint: { fontSize: 12, color: C.muted, marginTop: 2 },
   value: { fontSize: 14, color: C.muted },
+  linkButton: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   link: { color: C.primary, fontWeight: '600' },
   segment: { flexDirection: 'row', backgroundColor: C.bg, borderRadius: R.lg, padding: 3 },
-  segItem: { flex: 1, paddingVertical: 8, borderRadius: R.md, alignItems: 'center' },
+  segItem: { flex: 1, minHeight: 44, justifyContent: 'center', borderRadius: R.md, alignItems: 'center' },
   segOn: { backgroundColor: C.primary },
   segText: { fontSize: 14, fontWeight: '600', color: C.text },
   segTextOn: { color: C.onPrimary },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderRadius: R.pill, borderWidth: 1, borderColor: C.line, paddingHorizontal: 12, paddingVertical: 6 },
+  chip: { borderRadius: R.pill, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
   chipOn: { backgroundColor: C.primary, borderColor: C.primary },
   chipText: { fontSize: 13, fontWeight: '600', color: C.text },
   input: {
-    borderWidth: 1, borderColor: C.line, borderRadius: R.md, paddingHorizontal: 10, paddingVertical: 6,
+    borderWidth: 1, borderColor: C.faint, borderRadius: R.md, paddingHorizontal: 10, minHeight: 44,
     fontSize: 16, color: C.text, backgroundColor: C.bg, width: 80, textAlign: 'right',
   },
-  danger: { marginTop: 12, borderWidth: 1, borderColor: C.up, borderRadius: R.lg, paddingVertical: 10, alignItems: 'center' },
+  danger: { marginTop: 12, borderWidth: 1, borderColor: C.up, borderRadius: R.lg, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   dangerOn: { backgroundColor: C.up },
   dangerText: { color: C.up, fontWeight: '700' },
   about: { fontSize: 12, color: C.faint, marginHorizontal: 16, marginTop: 20, lineHeight: 17 },

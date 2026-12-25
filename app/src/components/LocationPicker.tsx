@@ -8,6 +8,8 @@ import type { RecentPlace } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
 
+const MAX = 12;
+
 type Picked = { code: string; name: string };
 
 /** GPS button + recent places + city search. Used on first run and from the location chip. */
@@ -17,7 +19,7 @@ export function LocationPicker({ places, onPick, recent = [] }: {
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const results = searchPlaces(places, q, 12);
+  const results = searchPlaces(places, q, MAX);
 
   const useGps = async () => {
     setBusy(true);
@@ -34,10 +36,10 @@ export function LocationPicker({ places, onPick, recent = [] }: {
   return (
     <View>
       <Pressable onPress={useGps} style={({ pressed }) => [s.gps, pressed && { opacity: 0.85 }]}
-        accessibilityRole="button" disabled={busy}>
-        {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.gpsText}>📍  {t('Use my location')}</Text>}
+        accessibilityRole="button" accessibilityLabel={t('Use my location')} aria-busy={busy} disabled={busy}>
+        {busy ? <ActivityIndicator color={C.onPrimary} /> : <Text style={s.gpsText}>📍  {t('Use my location')}</Text>}
       </Pressable>
-      {err ? <Text style={s.err}>{err} {t('You can search for your city instead.')}</Text> : null}
+      {err ? <Text style={s.err} role="alert">{err} {t('You can search for your city instead.')}</Text> : null}
       {recent.length ? (
         <View style={s.recent}>
           {recent.map((r) => (
@@ -59,6 +61,13 @@ export function LocationPicker({ places, onPick, recent = [] }: {
         autoCapitalize="none"
         accessibilityLabel={t('Search city or town')}
       />
+      <View aria-live="polite">
+        {q.trim().length > 1 ? (
+          <Text style={s.found}>
+            {results.length ? t('{n} found', { n: results.length < MAX ? results.length : `${MAX}+` }) : t('No city or town matches “{q}”.', { q })}
+          </Text>
+        ) : null}
+      </View>
       {results.map((p) => (
         <Pressable key={p.code} onPress={() => onPick({ lat: p.lat, lng: p.lng, via: 'pick' }, { code: p.code, name: placeName(p, places, { short: true }) })}
           style={({ pressed }) => [s.result, pressed && { backgroundColor: C.bg }]} accessibilityRole="button">
@@ -74,13 +83,14 @@ const s = themed(() => ({
   gpsText: { color: C.onPrimary, fontSize: 16, fontWeight: '700' },
   err: { color: C.up, fontSize: 13, marginTop: 8 },
   recent: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  recentChip: { borderRadius: R.pill, borderWidth: 1, borderColor: C.line, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: C.card },
+  recentChip: { borderRadius: R.pill, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', backgroundColor: C.card },
   recentText: { fontSize: 13, color: C.text, fontWeight: '600' },
   or: { color: C.muted, fontSize: 13, textAlign: 'center', marginVertical: 14 },
   input: {
-    borderWidth: 1, borderColor: C.line, borderRadius: R.lg, paddingHorizontal: 14, paddingVertical: 12,
+    borderWidth: 1, borderColor: C.faint, borderRadius: R.lg, paddingHorizontal: 14, minHeight: 48,
     fontSize: 16, color: C.text, backgroundColor: C.card,
   },
-  result: { paddingVertical: 12, paddingHorizontal: 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
+  found: { color: C.muted, fontSize: 13, marginTop: 8 },
+  result: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
   resultText: { fontSize: 15, color: C.text },
 }));

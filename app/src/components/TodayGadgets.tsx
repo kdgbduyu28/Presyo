@@ -8,6 +8,7 @@ import { usePrefs } from '../lib/prefs';
 import { useWatch } from '../lib/watch';
 import { t } from '../i18n';
 import { itemName } from '../i18n/items';
+import { heading } from '../lib/a11y';
 import { UNIT_LABEL } from '../lib/format';
 import { C, themed } from '../theme';
 import { Card, SectionTitle } from './bits';
@@ -81,9 +82,9 @@ export function TodayGadgets({ food, onOpenTab }: { food: SummaryItem[]; onOpenT
     <>
       {Object.keys(met).length ? (
         <View style={s.alert}>
-          <Text style={s.alertTitle}>🔔 {Object.keys(met).length > 1 ? t('Price alerts') : t('Price alert')}</Text>
+          <Text style={s.alertTitle} {...heading(2)}>🔔 {Object.keys(met).length > 1 ? t('Price alerts') : t('Price alert')}</Text>
           {Object.entries(met).map(([id, price]) => (
-            <Pressable key={id} onPress={() => open(id)} accessibilityRole="button">
+            <Pressable key={id} onPress={() => open(id)} style={s.alertRow} accessibilityRole="button">
               <Text style={s.alertText}>
                 <Text style={s.bold}>{labelOf(id)}</Text>{' '}
                 {t('is {price} — at or below your {target} target', { price: `${whole(price)}${per(id)}`, target: whole(prefs.alerts[id]) })} ›
@@ -145,6 +146,7 @@ const s = themed(() => ({
     marginHorizontal: 16, marginBottom: 12, padding: 12, gap: 6,
   },
   alertTitle: { fontSize: 14, fontWeight: '800', color: C.down },
+  alertRow: { minHeight: 44, justifyContent: 'center' },
   alertText: { fontSize: 14, color: C.text, lineHeight: 19 },
   bold: { fontWeight: '700' },
   row: {

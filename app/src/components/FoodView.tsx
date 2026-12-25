@@ -7,6 +7,7 @@ import { change, lastTwo, peso, pesoPrice, periodLabel, Price, soldInTrays, TRAY
 import { activeMarkets, foodSource, km, Market, nearestMarkets, Place, PlacesFile } from '../lib/places';
 import type { Spot } from '../lib/location';
 import { placeName, shortName } from '../lib/names';
+import { heading, pressedButton } from '../lib/a11y';
 import { usePrefs } from '../lib/prefs';
 import { useWatch } from '../lib/watch';
 import { t } from '../i18n';
@@ -64,7 +65,7 @@ function DaView({ cat, spot, markets, places, ...opening }: { cat: string; spot:
 
   return (
     <View>
-      <Chips options={options} value={scope} onChange={setScope} />
+      <Chips label={t('Market')} options={options} value={scope} onChange={setScope} />
       {loading ? <Loading /> : file.error ? <LoadFailed files={[file]} /> : data ? (
         <ItemList
           file={data}
@@ -251,10 +252,10 @@ export function ItemDetail({ item, periods, area, cadence, compare, where }: {
         {top || watch.has(item.key) ? <StarButton itemKey={item.key} /> : null}
       </View>
       {cadence === 'day' ? (
-        <View style={s.ranges}>
+        <View style={s.ranges} role="group" aria-label={t('Chart period')}>
           {RANGES.map((r) => (
             <Pressable key={r.id} onPress={() => setRange(r.id)} style={[s.range, range === r.id && s.rangeOn]}
-              accessibilityRole="button" accessibilityState={{ selected: range === r.id }}>
+              {...pressedButton(range === r.id)} accessibilityLabel={r.days ? `${r.label}, ${t('last {n} days', { n: r.days })}` : undefined}>
               <Text style={[s.rangeText, range === r.id && s.rangeTextOn]}>{t(r.label)}</Text>
             </Pressable>
           ))}
@@ -298,7 +299,7 @@ function NearbyMarkets({ item, spot, markets }: { item: SeriesItem; spot: Spot; 
   if (rows.length < 2) return null;
   return (
     <View style={{ marginTop: 20 }}>
-      <Text style={s.h3}>{t('Within {km} km', { km: 8 })} · {periodLabel(data.date)}</Text>
+      <Text style={s.h3} {...heading(3)}>{t('Within {km} km', { km: 8 })} · {periodLabel(data.date)}</Text>
       <MarketMap you={spot} height={240} style={{ marginHorizontal: 0, marginTop: 4 }} pins={rows.map((r, i) => ({
         id: r.m.id, lat: r.m.lat, lng: r.m.lng, label: pesoPrice(value(r.p)), best: i === 0,
       }))} />
@@ -321,7 +322,7 @@ const s = themed(() => ({
   detailHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   tray: { color: C.text, fontSize: 14, marginTop: 2 },
   ranges: { flexDirection: 'row', gap: 6, marginTop: 14 },
-  range: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: C.line },
+  range: { paddingHorizontal: 14, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: C.line },
   rangeOn: { backgroundColor: C.text, borderColor: C.text },
   rangeText: { fontSize: 13, fontWeight: '600', color: C.muted },
   rangeTextOn: { color: C.onPrimary },

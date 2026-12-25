@@ -36,9 +36,10 @@ export function PushAlerts() {
       {Object.keys(prefs.alerts).length > MAX_ALERTS ? (
         <Text style={s.hint}>{t('Notifications cover your {n} newest alerts.', { n: MAX_ALERTS })}</Text>
       ) : null}
-      {error ? <Text style={s.error}>{t('That didn’t work. Check your connection and try again.')}</Text> : null}
+      {error ? <Text style={s.error} role="alert">{t('That didn’t work. Check your connection and try again.')}</Text> : null}
       <Pressable onPress={() => (status === 'on' ? turnOff() : turnOn())} disabled={busy}
-        style={[s.button, status === 'on' && s.buttonOff, busy && { opacity: 0.6 }]} accessibilityRole="button" accessibilityState={{ busy }}>
+        style={[s.button, status === 'on' && s.buttonOff, busy && { opacity: 0.6 }]} accessibilityRole="button" aria-busy={busy}
+        accessibilityLabel={status === 'on' ? t('Turn off and delete') : t('Turn on notifications')}>
         {busy ? <ActivityIndicator size="small" color={status === 'on' ? C.primary : C.onPrimary} /> : (
           <Text style={[s.buttonText, status === 'on' && { color: C.primary }]}>
             {status === 'on' ? t('Turn off and delete') : t('Turn on notifications')}
@@ -56,7 +57,7 @@ export function PushOffer() {
   if (open) return <PushAlerts />;
   if (status === 'hidden' || status === 'on') return null;
   return (
-    <Pressable onPress={() => setOpen(true)} hitSlop={6} accessibilityRole="button">
+    <Pressable onPress={() => setOpen(true)} style={s.offer} accessibilityRole="button">
       <Text style={s.link}>{t('Also notify me when Presyo is closed')} ›</Text>
     </Pressable>
   );
@@ -67,8 +68,9 @@ const s = themed(() => ({
   text: { fontSize: 14, color: C.text, lineHeight: 20 },
   hint: { fontSize: 12, color: C.muted, lineHeight: 17 },
   error: { fontSize: 13, color: C.up },
+  offer: { minHeight: 44, justifyContent: 'center' },
   link: { fontSize: 13, fontWeight: '600', color: C.primary },
-  button: { alignSelf: 'flex-start', backgroundColor: C.primary, borderRadius: R.pill, borderWidth: 1, borderColor: C.primary, paddingHorizontal: 14, paddingVertical: 8 },
+  button: { alignSelf: 'flex-start', backgroundColor: C.primary, borderRadius: R.pill, borderWidth: 1, borderColor: C.primary, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' },
   buttonOff: { backgroundColor: 'transparent' },
   buttonText: { color: C.onPrimary, fontWeight: '700', fontSize: 13 },
 }));

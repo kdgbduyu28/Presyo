@@ -79,7 +79,7 @@ export function BasketView({ place, spot, places, markets, wide }: {
             <View key={l.key} style={s.line}>
               <Text style={s.lineName} numberOfLines={1}>{label(l.key)}</Text>
               <Stepper onPress={() => setQty(l.key, +(l.qty - it.step).toFixed(2))} label="−" a11y={t('Less {item}', { item: label(l.key) })} />
-              <Text style={s.qty}>{qtyLabel(l.key, l.qty)}</Text>
+              <Text style={s.qty} aria-live="polite">{qtyLabel(l.key, l.qty)}</Text>
               <Stepper onPress={() => setQty(l.key, +(l.qty + it.step).toFixed(2))} label="+" a11y={t('More {item}', { item: label(l.key) })} />
             </View>
           );
@@ -239,7 +239,7 @@ function Savings({ results }: { results: { total: number; missing: string[] }[] 
 
 function Stepper({ onPress, label, a11y }: { onPress: () => void; label: string; a11y: string }) {
   return (
-    <Pressable onPress={onPress} style={s.step} hitSlop={6} accessibilityRole="button" accessibilityLabel={a11y}>
+    <Pressable onPress={onPress} style={s.step} accessibilityRole="button" accessibilityLabel={a11y}>
       <Text style={s.stepText}>{label}</Text>
     </Pressable>
   );
@@ -247,19 +247,19 @@ function Stepper({ onPress, label, a11y }: { onPress: () => void; label: string;
 
 const s = themed(() => ({
   line: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10,
+    flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 5,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line,
   },
   lineName: { flex: 1, fontSize: 15, color: C.text, fontWeight: '600' },
-  qty: { minWidth: 92, textAlign: 'center', fontSize: 14, color: C.text, fontVariant: ['tabular-nums'] },
+  qty: { minWidth: 84, textAlign: 'center', fontSize: 14, color: C.text, fontVariant: ['tabular-nums'] },
   step: {
-    width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: C.line,
+    width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.line,
     alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg,
   },
   stepText: { fontSize: 18, color: C.text, fontWeight: '600', marginTop: -2 },
   empty: { padding: 16, color: C.muted },
   addWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 16, marginBottom: 16 },
-  add: { borderRadius: R.pill, borderWidth: 1, borderStyle: 'dashed', borderColor: C.faint, paddingHorizontal: 12, paddingVertical: 6 },
+  add: { borderRadius: R.pill, borderWidth: 1, borderStyle: 'dashed', borderColor: C.faint, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
   addText: { fontSize: 13, color: C.muted, fontWeight: '600' },
   result: {
     flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12,

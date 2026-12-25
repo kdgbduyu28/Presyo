@@ -5,6 +5,7 @@ import { BillPoint, meralcoBill } from '../lib/bills';
 import { useJson } from '../lib/data';
 import { lastTwo, parseAmount, peso, periodLabel } from '../lib/format';
 import { NCR, Place, PlacesFile } from '../lib/places';
+import { pressedButton } from '../lib/a11y';
 import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
@@ -98,7 +99,7 @@ export function PowerView({ place, places }: { place: Place; places: PlacesFile 
       <Card>
         {ranked.map(({ u, last, prev, lastIdx }) => (
           <Pressable key={u.id} onPress={() => pick(u.id)} style={({ pressed }) => [s.row, pressed && { backgroundColor: C.bg }]}
-            accessibilityRole="button" accessibilityState={{ selected: u.id === chosenId }}>
+            {...pressedButton(u.id === chosenId)}>
             <View style={{ flex: 1 }}>
               <Text style={[s.rowName, u.id === chosenId && { color: C.primary }]}>
                 {u.id === chosenId ? '● ' : ''}{u.id}
@@ -131,7 +132,7 @@ const s = themed(() => ({
   billLabel: { fontSize: 14, color: C.muted },
   billValue: { fontSize: 20, fontWeight: '800', color: C.text, fontVariant: ['tabular-nums'] },
   input: {
-    borderWidth: 1, borderColor: C.line, borderRadius: R.md, paddingHorizontal: 10, paddingVertical: 6,
+    borderWidth: 1, borderColor: C.faint, borderRadius: R.md, paddingHorizontal: 10, minHeight: 44,
     fontSize: 16, color: C.text, backgroundColor: C.card, width: 80, textAlign: 'right',
   },
   row: {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { fare, FaresFile } from '../lib/bills';
 import { useJson } from '../lib/data';
@@ -7,7 +7,7 @@ import { parseAmount, peso, periodLabel } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
-import { Card, Chips, Columns, LoadFailed, Loading, Notice, SectionTitle } from './bits';
+import { Card, Chips, Columns, LoadFailed, Loading, Notice, SectionTitle, Toggle } from './bits';
 
 const MATRIX_KM = Array.from({ length: 20 }, (_, i) => i + 1);
 
@@ -43,8 +43,7 @@ export function FaresView({ wide }: { wide?: boolean }) {
         </View>
         <View style={s.inputRow}>
           <Text style={[s.label, { flex: 1 }]}>{t(f.discount.who)} ({t('{n}% off', { n: f.discount.pct })})</Text>
-          <Switch value={prefs.fareDiscount} onValueChange={(v) => set({ fareDiscount: v })}
-            trackColor={{ true: C.primary, false: C.line }} accessibilityLabel={t('Discounted fare')} />
+          <Toggle label={t('Discounted fare')} value={prefs.fareDiscount} onChange={(fareDiscount) => set({ fareDiscount })} />
         </View>
       </Card>
       <Card>
@@ -79,7 +78,7 @@ export function FaresView({ wide }: { wide?: boolean }) {
   const matrix = (
     <>
       <SectionTitle>{t('Fare matrix')}</SectionTitle>
-      <Chips options={f.modes.map((m) => ({ id: m.id, label: t(m.name) }))} value={mode.id} onChange={setMatrixMode} />
+      <Chips label={t('Vehicle')} options={f.modes.map((m) => ({ id: m.id, label: t(m.name) }))} value={mode.id} onChange={setMatrixMode} />
       <Card>
         <View style={[s.mRow, s.mHead]}>
           <Text style={[s.mCell, s.mHeadText]}>km</Text>
@@ -89,7 +88,9 @@ export function FaresView({ wide }: { wide?: boolean }) {
         {MATRIX_KM.map((k) => (
           <Pressable key={k} onPress={() => setKm(String(k))}
             style={({ pressed }) => [s.mRow, (pressed || k === km) && { backgroundColor: C.primarySoft }]}
-            accessibilityRole="button" accessibilityLabel={`${k} km`}>
+            accessibilityRole="button"
+            accessibilityLabel={[`${k} km`, `${t('Regular')} ${peso(fare(mode, k, { rounding: f.rounding }))}`,
+              `${t('Discounted')} ${peso(fare(mode, k, { rounding: f.rounding, discountPct: f.discount.pct }))}`].join(', ')}>
             <Text style={s.mCell}>{k}</Text>
             <Text style={[s.mCell, s.mNum]}>{peso(fare(mode, k, { rounding: f.rounding }))}</Text>
             <Text style={[s.mCell, s.mNum]}>{peso(fare(mode, k, { rounding: f.rounding, discountPct: f.discount.pct }))}</Text>
@@ -106,7 +107,7 @@ const s = themed(() => ({
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   label: { fontSize: 14, color: C.muted },
   input: {
-    borderWidth: 1, borderColor: C.line, borderRadius: R.md, paddingHorizontal: 10, paddingVertical: 6,
+    borderWidth: 1, borderColor: C.faint, borderRadius: R.md, paddingHorizontal: 10, minHeight: 44,
     fontSize: 16, color: C.text, backgroundColor: C.card, width: 80, textAlign: 'right',
   },
   row: {
@@ -118,7 +119,7 @@ const s = themed(() => ({
   rowPrice: { fontSize: 17, fontWeight: '800', color: C.text, fontVariant: ['tabular-nums'] },
   was: { fontSize: 12, color: C.faint, marginTop: 1, fontVariant: ['tabular-nums'] },
   mRow: {
-    flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 7,
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, minHeight: 44,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line,
   },
   mHead: { backgroundColor: C.bg },

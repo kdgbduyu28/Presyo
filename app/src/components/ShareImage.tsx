@@ -72,6 +72,6 @@ export function ShareImageButton({ card, text }: { card: Omit<CardData, 'colors'
 }
 
 const s = themed(() => ({
-  btn: { marginTop: 20, alignSelf: 'flex-start', paddingVertical: 8 },
+  btn: { marginTop: 20, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   text: { color: C.primary, fontWeight: '600', fontSize: 14 },
 }));

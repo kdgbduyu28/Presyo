@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { fxPer } from '../lib/bills';
 import { useJson } from '../lib/data';
 import { lastTwo, parseAmount, peso, periodLabel } from '../lib/format';
+import { pressedButton } from '../lib/a11y';
 import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
@@ -61,7 +62,7 @@ export function ForexView({ wide }: { wide?: boolean }) {
             <Text style={s.swapText}>⇄</Text>
           </Pressable>
         </View>
-        <Text style={s.result}>
+        <Text style={s.result} aria-live="polite">
           {converted == null ? '—' : toPeso ? peso(converted) : `${money(converted, converted < 1 ? 4 : 2)} ${code}`}
         </Text>
         <Text style={s.caption}>
@@ -69,7 +70,7 @@ export function ForexView({ wide }: { wide?: boolean }) {
         </Text>
         <Delta last={last} prev={prev} />
         <View style={{ marginTop: 12 }}>
-          <Chips options={QUICK.filter((q) => latest[q]?.last).map((q) => ({ id: q, label: q }))}
+          <Chips label={t('Currency')} options={QUICK.filter((q) => latest[q]?.last).map((q) => ({ id: q, label: q }))}
             value={code} onChange={(fxCode) => set({ fx: fxCode })} />
         </View>
         <Chart periods={periods} values={cur.s.map((v) => (v == null ? null : v * per))} height={130} />
@@ -116,7 +117,7 @@ export function ForexView({ wide }: { wide?: boolean }) {
           return (
             <Pressable key={c.code} onPress={() => set({ fx: c.code })}
               style={({ pressed }) => [s.row, pressed && { backgroundColor: C.bg }]}
-              accessibilityRole="button" accessibilityState={{ selected: on }}>
+              {...pressedButton(on)}>
               <View style={{ flex: 1 }}>
                 <Text style={[s.rowName, on && { color: C.primary }]}>{on ? '● ' : ''}{c.code}</Text>
                 <Text style={s.rowSub} numberOfLines={1}>{c.name}{k > 1 ? ` · ${t('per {n}', { n: k.toLocaleString() })}` : ''}</Text>
@@ -141,12 +142,12 @@ export function ForexView({ wide }: { wide?: boolean }) {
 const s = themed(() => ({
   convRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: {
-    borderWidth: 1, borderColor: C.line, borderRadius: R.md, paddingHorizontal: 10, paddingVertical: 8,
+    borderWidth: 1, borderColor: C.faint, borderRadius: R.md, paddingHorizontal: 10, minHeight: 44,
     fontSize: 18, color: C.text, backgroundColor: C.card, flex: 1, maxWidth: 180, textAlign: 'right',
   },
   convUnit: { fontSize: 16, fontWeight: '700', color: C.text },
   swap: {
-    width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
+    width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: C.line, marginLeft: 'auto',
   },
   swapText: { fontSize: 18, color: C.primary },

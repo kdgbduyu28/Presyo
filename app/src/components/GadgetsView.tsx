@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GadgetFile, GadgetIndex, GadgetModel, GadgetOffer, GadgetStore, useJson } from '../lib/data';
 import { peso, periodLabel } from '../lib/format';
 import { abroadRows, bestOffer, gadgetId, installment, money, parseGadgetId } from '../lib/gadgets';
+import { heading, linkTo, pressedButton } from '../lib/a11y';
 import { usePrefs } from '../lib/prefs';
 import { useWatch } from '../lib/watch';
 import { t } from '../i18n';
@@ -64,7 +65,7 @@ export function GadgetsView({ wide, openItem, onOpened }: {
   const groups = [...new Set(inCat.map(groupOf))];
 
   const modelRow = (m: GadgetModel) => {
-    const on = wide && m.key === selected?.key;
+    const on = !!wide && m.key === selected?.key;
     const below = m.srp && m.from && m.from < m.srp ? m.srp - m.from : 0;
     const badge = m.deal
       ? `▼ ${t('{pct} at {store}', { pct: pct(m.deal.pct), store: storeName(m.deal.store) })}`
@@ -72,7 +73,7 @@ export function GadgetsView({ wide, openItem, onOpened }: {
     return (
       <Pressable key={m.key} onPress={() => pick(m)}
         style={({ pressed }) => [s.row, (pressed || on) && { backgroundColor: on ? C.primarySoft : C.bg }]}
-        accessibilityRole="button" accessibilityState={{ selected: on }}
+        {...(wide ? pressedButton(on) : { accessibilityRole: 'button' as const })}
         accessibilityLabel={`${m.name}, ${m.from ? t('from {price}', { price: whole(m.from) }) : t('out of stock')}${badge ? `, ${badge}` : ''}`}>
         <View style={{ flex: 1 }}>
           <Text style={[s.name, on && { color: C.primary }]} numberOfLines={2}>{m.name}</Text>
@@ -96,7 +97,7 @@ export function GadgetsView({ wide, openItem, onOpened }: {
   const list = (
     <>
       {gone ? <Notice tone="warn">{t('That gadget is no longer listed by the stores Presyo checks.')}</Notice> : null}
-      <Chips options={categories.map((c) => ({ id: c.id, label: t(c.label) }))} value={cat}
+      <Chips label={t('Category')} options={categories.map((c) => ({ id: c.id, label: t(c.label) }))} value={cat}
         onChange={(id) => set({ gadgetCat: id })} />
       {deals.length ? (
         <>
@@ -176,15 +177,15 @@ export function GadgetDetail({ modelKey, index }: { modelKey: string; index: Gad
     <View>
       {variants.length > 1 ? (
         <View style={{ marginHorizontal: -16 }}>
-          <Chips options={variants.map((v) => ({
+          <Chips label={t('Version')} options={variants.map((v) => ({
             id: v.spec, label: v.spec, hint: lowest[v.spec] ? whole(lowest[v.spec]) : t('out of stock'),
           }))} value={variant.spec} onChange={(spec) => set({ gadgetSpec: spec })} />
         </View>
       ) : null}
 
       <View style={s.actionsRow}>
-        <Pressable onPress={() => watch.toggle(id)} style={[s.star, starred && s.starOn]} hitSlop={6}
-          accessibilityRole="button" accessibilityState={{ selected: starred }}>
+        <Pressable onPress={() => watch.toggle(id)} style={[s.star, starred && s.starOn]}
+          {...pressedButton(starred)}>
           <Text style={[s.starText, starred && { color: C.onPrimary }]}>{starred ? `★ ${t('On Today')}` : `☆ ${t('Show on Today')}`}</Text>
         </Pressable>
       </View>
@@ -192,7 +193,7 @@ export function GadgetDetail({ modelKey, index }: { modelKey: string; index: Gad
         <AlertControl id={id} current={best?.price ?? null} />
       </View>
 
-      <Text style={s.h}>{t('Prices now')} · {variant.spec}</Text>
+      <Text style={s.h} {...heading(3)}>{t('Prices now')} · {variant.spec}</Text>
       {variant.offers.map((o) => (
         <OfferRow key={o.store} offer={o} name={storeName(o.store)} color={storeColor(stores, o.store)}
           official={!!stores.find((st) => st.id === o.store)?.official}
@@ -201,11 +202,11 @@ export function GadgetDetail({ modelKey, index }: { modelKey: string; index: Gad
 
       {best?.price ? (
         <>
-          <Text style={[s.h, { marginTop: 20 }]}>{t('Installment')}</Text>
-          <View style={s.monthRow}>
+          <Text style={[s.h, { marginTop: 20 }]} {...heading(3)}>{t('Installment')}</Text>
+          <View style={s.monthRow} role="group" aria-label={t('Installment')}>
             {MONTHS.map((n) => (
               <Pressable key={n} onPress={() => setMonths(n)} style={[s.month, months === n && s.monthOn]}
-                accessibilityRole="button" accessibilityState={{ selected: months === n }}>
+                {...pressedButton(months === n)}>
                 <Text style={[s.monthText, months === n && s.monthTextOn]}>{t('{n} mo', { n })}</Text>
               </Pressable>
             ))}
@@ -221,10 +222,9 @@ export function GadgetDetail({ modelKey, index }: { modelKey: string; index: Gad
 
       {abroad.length ? (
         <>
-          <Text style={[s.h, { marginTop: 20 }]}>{t('Apple Store abroad')} · {variant.spec}</Text>
+          <Text style={[s.h, { marginTop: 20 }]} {...heading(3)}>{t('Apple Store abroad')} · {variant.spec}</Text>
           {abroad.map((r) => (
-            <Pressable key={r.country.cc} onPress={() => Linking.openURL(r.url).catch(() => {})} style={s.offer}
-              accessibilityRole="link">
+            <Pressable key={r.country.cc} {...linkTo(r.url)} style={s.offer}>
               <View style={{ flex: 1 }}>
                 <Text style={s.store}>{r.country.name}</Text>
                 <Text style={s.sub} numberOfLines={2}>{money(r.price, r.country.cur)} · {r.country.note}</Text>
@@ -247,7 +247,7 @@ export function GadgetDetail({ modelKey, index }: { modelKey: string; index: Gad
         </>
       ) : null}
 
-      <Text style={[s.h, { marginTop: 20 }]}>{t('Price history')} · {variant.spec}</Text>
+      <Text style={[s.h, { marginTop: 20 }]} {...heading(3)}>{t('Price history')} · {variant.spec}</Text>
       <StepChart start={start} end={end} series={series} />
       <Text style={s.caption}>
         {start === end
@@ -275,9 +275,9 @@ function OfferRow({ offer: o, name, color, official, lowest, apple }: {
   const off = o.was && o.price ? Math.round((1 - o.price / o.was) * 100) : 0;
   const vsApple = listed && apple && !official ? (o.price as number) - apple : 0;
   return (
-    <Pressable disabled={!o.url} onPress={() => o.url && Linking.openURL(o.url).catch(() => {})}
+    <Pressable disabled={!o.url} {...(o.url ? linkTo(o.url) : { role: 'group' as const })}
       style={({ pressed }) => [s.offer, pressed && { backgroundColor: C.bg }]}
-      accessibilityRole="link" accessibilityLabel={`${name}: ${listed ? whole(o.price as number) : t('not listed')}, ${status}. ${t('Open store')}`}>
+      accessibilityLabel={`${name}: ${listed ? whole(o.price as number) : t('not listed')}, ${status}.${o.url ? ` ${t('Open store')}` : ''}`}>
       <View style={[s.dot, { backgroundColor: color }]} />
       <View style={{ flex: 1 }}>
         <View style={s.nameLine}>
@@ -339,11 +339,11 @@ const s = themed(() => ({
   caption: { color: C.muted, fontSize: 12, marginTop: 8, lineHeight: 17 },
   source: { fontSize: 12, color: C.faint, marginHorizontal: 16, marginBottom: 24, lineHeight: 17 },
   actionsRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  star: { borderWidth: 1, borderColor: C.line, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 6 },
+  star: { borderWidth: 1, borderColor: C.line, borderRadius: R.pill, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
   starOn: { backgroundColor: C.star, borderColor: C.star },
   starText: { fontSize: 13, fontWeight: '600', color: C.text },
   monthRow: { flexDirection: 'row', gap: 6, marginBottom: 8 },
-  month: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: R.pill, borderWidth: 1, borderColor: C.line },
+  month: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: R.pill, borderWidth: 1, borderColor: C.line },
   monthOn: { backgroundColor: C.text, borderColor: C.text },
   monthText: { fontSize: 13, fontWeight: '600', color: C.muted },
   monthTextOn: { color: C.bg },

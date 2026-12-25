@@ -65,10 +65,10 @@ export function AlertControl({ id, current, unit, follows }: {
               : t('or less. Shows on Today when it drops there.')}
         </Text>
         <View style={s.actions}>
-          <Pressable onPress={() => start(String(target))} hitSlop={6} accessibilityRole="button">
+          <Pressable onPress={() => start(String(target))} style={s.linkButton} accessibilityRole="button">
             <Text style={s.link}>{t('Change')}</Text>
           </Pressable>
-          <Pressable onPress={remove} hitSlop={6} accessibilityRole="button">
+          <Pressable onPress={remove} style={s.linkButton} accessibilityRole="button">
             <Text style={s.link}>{t('Remove')}</Text>
           </Pressable>
         </View>
@@ -95,11 +95,11 @@ export function AlertControl({ id, current, unit, follows }: {
         <Pressable onPress={save} style={s.save} accessibilityRole="button">
           <Text style={s.saveText}>{t('Set alert')}</Text>
         </Pressable>
-        <Pressable onPress={() => setEditing(false)} hitSlop={6} accessibilityRole="button">
+        <Pressable onPress={() => setEditing(false)} style={s.linkButton} accessibilityRole="button">
           <Text style={s.link}>{t('Cancel')}</Text>
         </Pressable>
       </View>
-      {invalid ? <Text style={s.error}>{t('Type a price above zero, like 45 or 1,299.50.')}</Text> : null}
+      {invalid ? <Text style={s.error} role="alert">{t('Type a price above zero, like 45 or 1,299.50.')}</Text> : null}
       {note}
       {current != null ? <Text style={s.hint}>{t('Now {price}', { price: `${peso(current)}${per}` })}</Text> : null}
     </View>
@@ -107,20 +107,21 @@ export function AlertControl({ id, current, unit, follows }: {
 }
 
 const s = themed(() => ({
-  add: { alignSelf: 'flex-start', borderWidth: 1, borderColor: C.line, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 6 },
+  add: { alignSelf: 'flex-start', borderWidth: 1, borderColor: C.line, borderRadius: R.pill, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
   addText: { fontSize: 13, fontWeight: '600', color: C.text },
   box: { borderWidth: 1, borderColor: C.line, borderRadius: R.lg, padding: 12, gap: 8 },
   text: { fontSize: 13, color: C.text, lineHeight: 18 },
   bold: { fontWeight: '700' },
   actions: { flexDirection: 'row', gap: 16 },
+  linkButton: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
   link: { fontSize: 13, fontWeight: '600', color: C.primary },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   peso: { fontSize: 16, fontWeight: '700', color: C.text },
   input: {
-    borderWidth: 1, borderColor: C.line, borderRadius: R.md, paddingHorizontal: 10, paddingVertical: 6,
+    borderWidth: 1, borderColor: C.faint, borderRadius: R.md, paddingHorizontal: 10, minHeight: 44,
     fontSize: 16, color: C.text, backgroundColor: C.card, width: 120,
   },
-  save: { backgroundColor: C.primary, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  save: { backgroundColor: C.primary, borderRadius: R.pill, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
   saveText: { color: C.onPrimary, fontWeight: '700', fontSize: 13 },
   hint: { fontSize: 12, color: C.muted },
   error: { fontSize: 13, color: C.up },

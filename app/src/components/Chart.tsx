@@ -3,6 +3,7 @@ import { LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-nativ
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { t } from '../i18n';
+import { onKeys } from '../lib/a11y';
 import { chartStats, linePath, pointAt } from '../lib/chart';
 import { axisLabels, peso, periodLabel } from '../lib/format';
 import { C, themed } from '../theme';
@@ -28,11 +29,18 @@ export function Chart({ periods, values, height = 160 }: { periods: string[]; va
   const pad = 10;
   const { x, y } = pointAt(values, st.last, w, height, pad);
   const [from, to] = axisLabels(periods[0], periods[periods.length - 1]);
+  const at = (i: number) => ({ price: peso(values[i] as number), date: periodLabel(periods[i]) });
+  const first = values.findIndex((v) => v != null);
+  const summary = [
+    t('Price chart, {from} to {to}.', { from, to }),
+    t('Started at {price} on {date}.', at(first)), t('Lowest {price} on {date}.', at(st.lo)),
+    t('Highest {price} on {date}.', at(st.hi)), t('Latest {price} on {date}.', at(st.last)),
+  ].join(' ');
 
   return (
     <View>
       <Text style={s.guide}>{t('High {price}', { price: peso(values[st.hi] as number) })}</Text>
-      <View onLayout={onLayout} style={{ height }}>
+      <View onLayout={onLayout} style={{ height }} role="img" aria-label={summary}>
         {w > 0 && (
           <Svg width={w} height={height}>
             <Line x1={0} x2={w} y1={pad} y2={pad} stroke={C.line} strokeDasharray="3,4" />
@@ -90,6 +98,8 @@ export function valueAt(h: [string, number | null][], d: string): number | null 
   return v;
 }
 
+const whole = (n: number) => peso(n).replace(/\.00$/, '');
+
 /** "₱79,990" -> "₱80k" for axis ticks. */
 function compactPeso(n: number) {
   return n >= 1000 ? `₱${(n / 1000).toFixed(n >= 100_000 ? 0 : 1).replace(/\.0$/, '')}k` : `₱${Math.round(n)}`;
@@ -143,10 +153,17 @@ export function StepChart({ start, end, series, height = 180 }: {
     setHover(x < AXIS ? AXIS : x > xEnd ? xEnd : x);
   };
   const hoverDay = hover == null ? null : [isoOf(Math.round(d0 + ((hover - AXIS) / plotW) * (d1 - d0))), end].sort()[0];
-  const readout = hoverDay
-    ? series.map((sr) => ({ sr, v: valueAt(sr.h, hoverDay) })).filter((r) => r.v != null)
-      .sort((a, b) => (a.v as number) - (b.v as number))
-    : [];
+  const readoutAt = (d: string) => series.map((sr) => ({ sr, v: valueAt(sr.h, d) })).filter((r) => r.v != null)
+    .sort((a, b) => (a.v as number) - (b.v as number));
+  const readout = hoverDay ? readoutAt(hoverDay) : [];
+
+  // Keyboard and screen readers: a slider that steps through the dates when a price changed.
+  const stops = [...new Set([start, ...series.flatMap((sr) => sr.h.map(([d]) => d)), end])].filter((d) => d >= start && d <= end).sort();
+  const day0 = hoverDay ?? end;
+  const stop = Math.max(0, stops.findLastIndex((d) => d <= day0));
+  const spoken = (d: string) => `${periodLabel(d)}: ${readoutAt(d).map(({ sr, v }) => `${sr.label} ${whole(v as number)}`).join(', ') || t('not listed')}`;
+  const go = (i: number) => setHover(X(stops[Math.min(Math.max(i, 0), stops.length - 1)]));
+  const label = t('Price history from {start} to {end}', { start: periodLabel(start), end: periodLabel(end) });
 
   return (
     <View>
@@ -167,8 +184,20 @@ export function StepChart({ start, end, series, height = 180 }: {
             if (e.nativeEvent.pointerType !== 'touch') track(e.nativeEvent.clientX);
           },
           onPointerLeave: () => setHover(null),
+          onBlur: () => setHover(null),
+          tabIndex: 0 as const,
+          role: 'slider' as const,
+          'aria-valuemin': 0,
+          'aria-valuemax': stops.length - 1,
+          'aria-valuenow': stop,
+          'aria-valuetext': spoken(day0),
+          ...onKeys({
+            ArrowLeft: () => go(hoverDay ? stop - 1 : stops.length - 1), ArrowDown: () => go(hoverDay ? stop - 1 : stops.length - 1),
+            ArrowRight: () => go(stop + 1), ArrowUp: () => go(stop + 1),
+            Home: () => go(0), End: () => go(stops.length - 1),
+          }, { held: true }),
         } : {})}
-        accessibilityLabel={t('Price history from {start} to {end}', { start: periodLabel(start), end: periodLabel(end) })}
+        accessibilityLabel={Platform.OS === 'web' ? label : `${label}. ${stops.map(spoken).join('. ')}`}
       >
         {w > 0 && (
           <Svg width={w} height={height}>
@@ -196,7 +225,7 @@ export function StepChart({ start, end, series, height = 180 }: {
               <View key={sr.id} style={s.tipRow}>
                 <View style={[s.swatch, { backgroundColor: sr.color }]} />
                 <Text style={s.tipLabel} numberOfLines={1}>{sr.label}</Text>
-                <Text style={s.tipValue}>{peso(v as number).replace(/\.00$/, '')}</Text>
+                <Text style={s.tipValue}>{whole(v as number)}</Text>
               </View>
             ))}
           </View>

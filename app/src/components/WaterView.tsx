@@ -1,13 +1,14 @@
-import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Concessionaire, waterProviders, WaterFile } from '../lib/bills';
 import { useJson } from '../lib/data';
 import { peso, periodLabel } from '../lib/format';
 import { Place } from '../lib/places';
+import { linkTo } from '../lib/a11y';
 import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, themed } from '../theme';
-import { Card, Chips, Delta, LoadFailed, Loading, Notice, SectionTitle } from './bits';
+import { Card, Chips, Delta, LoadFailed, Loading, Notice, SectionTitle, Toggle } from './bits';
 
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${peso(Math.abs(n))}`;
 
@@ -31,7 +32,7 @@ export function WaterView({ place }: { place: Place }) {
         </Notice>
       ) : null}
       {options.length > 1 ? (
-        <Chips options={options.map((c) => ({ id: c.id, label: c.name, hint: c.zone }))} value={chosen.id}
+        <Chips label={t('Water company')} options={options.map((c) => ({ id: c.id, label: c.name, hint: c.zone }))} value={chosen.id}
           onChange={(waterCo) => set({ waterCo })} />
       ) : null}
       {here.length > 1 ? (
@@ -63,16 +64,15 @@ function Provider({ c, sewered, onSewered }: { c: Concessionaire; sewered: boole
         </Text>
         <View style={s.switchRow}>
           <Text style={[s.caption, { flex: 1 }]}>{t('Connected to the sewer line (sewerage charge on your bill)')}</Text>
-          <Switch value={sewered} onValueChange={onSewered} trackColor={{ true: C.primary, false: C.line }}
-            accessibilityLabel={t('Sewered connection')} />
+          <Toggle label={t('Sewered connection')} value={sewered} onChange={onSewered} />
         </View>
       </Card>
 
       <SectionTitle>{t('Quarterly adjustments')}</SectionTitle>
       <Card>
         {c.adjustments.map((a) => (
-          <Pressable key={a.quarter} onPress={() => Linking.openURL(a.source).catch(() => {})}
-            style={({ pressed }) => [s.row, pressed && { backgroundColor: C.bg }]} accessibilityRole="link">
+          <Pressable key={a.quarter} {...linkTo(a.source)}
+            style={({ pressed }) => [s.row, pressed && { backgroundColor: C.bg }]}>
             <View style={{ flex: 1 }}>
               <Text style={s.rowName}>{a.quarter.replace('-', ' ')}</Text>
               <Text style={s.rowSub}>{a.what}</Text>

@@ -51,6 +51,12 @@ export function GroceryView() {
         autoCorrect={false}
         accessibilityLabel={t('Search grocery items')}
       />
+      <View aria-live="polite">
+        {fold(q).length >= 2 && sections.length ? (
+          <Text style={s.found}>{t('{n} found', { n: sections.reduce((n, sec) => n + sec.items.length, 0) })}</Text>
+        ) : null}
+        {!sections.length ? <Notice>{t('No item matches “{q}”.', { q })}</Notice> : null}
+      </View>
       {sections.map((sec) => (
         <View key={sec.name}>
           <SectionTitle>{sec.name}</SectionTitle>
@@ -67,7 +73,6 @@ export function GroceryView() {
           </Card>
         </View>
       ))}
-      {!sections.length ? <Notice>{t('No item matches “{q}”.', { q })}</Notice> : null}
       <Text style={s.source}>{t('DTI Basic Necessities and Prime Commodities SRP bulletin.')}</Text>
     </View>
   );
@@ -75,9 +80,10 @@ export function GroceryView() {
 
 const s = themed(() => ({
   search: {
-    marginHorizontal: 16, marginBottom: 8, borderWidth: 1, borderColor: C.line, borderRadius: R.lg,
-    paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: C.text, backgroundColor: C.card,
+    marginHorizontal: 16, marginBottom: 8, borderWidth: 1, borderColor: C.faint, borderRadius: R.lg,
+    paddingHorizontal: 14, minHeight: 44, fontSize: 15, color: C.text, backgroundColor: C.card,
   },
+  found: { fontSize: 13, color: C.muted, marginHorizontal: 16, marginBottom: 8 },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line,

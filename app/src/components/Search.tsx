@@ -58,6 +58,8 @@ export function Search({ source, spot, markets }: { source: FoodSource | null; s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, q, srp.data, ...files.map((f) => f.data)]);
 
+  const found = results.items.length + results.grocery.length;
+
   return (
     <View>
       <TextInput
@@ -71,6 +73,12 @@ export function Search({ source, spot, markets }: { source: FoodSource | null; s
         accessibilityLabel={t('Search prices')}
         clearButtonMode="while-editing"
       />
+      {/* always there, so screen readers hear it change */}
+      <View aria-live="polite">
+        {on && !loading && (found || !failed) ? (
+          <Text style={s.none}>{found ? t('{n} found', { n: found }) : t('No matches for “{q}”.', { q })}</Text>
+        ) : null}
+      </View>
       {on ? (
         loading ? <Loading /> : (
           <>
@@ -102,7 +110,6 @@ export function Search({ source, spot, markets }: { source: FoodSource | null; s
                 ))}
               </Card>
             ) : null}
-            {!failed && !results.items.length && !results.grocery.length ? <Text style={s.none}>{t('No matches for “{q}”.', { q })}</Text> : null}
           </>
         )
       ) : null}
@@ -119,8 +126,8 @@ export function Search({ source, spot, markets }: { source: FoodSource | null; s
 
 const s = themed(() => ({
   input: {
-    marginHorizontal: 16, marginBottom: 12, borderWidth: 1, borderColor: C.line, borderRadius: R.lg,
-    paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: C.text, backgroundColor: C.card,
+    marginHorizontal: 16, marginBottom: 12, borderWidth: 1, borderColor: C.faint, borderRadius: R.lg,
+    paddingHorizontal: 14, minHeight: 44, fontSize: 15, color: C.text, backgroundColor: C.card,
   },
   srp: {
     flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10,

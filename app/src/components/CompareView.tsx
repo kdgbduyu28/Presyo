@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { t } from '../i18n';
 import { itemName } from '../i18n/items';
 import { basketFromAverages, BasketLine, OriginPref, pickVariant } from '../lib/basket';
+import { heading } from '../lib/a11y';
 import { cheaper, compareItems } from '../lib/compare';
 import { waterProviders, WaterFile } from '../lib/bills';
 import { SummaryFile, useJson } from '../lib/data';
@@ -124,7 +125,7 @@ function Comparison({ a, b, places, onChange }: { a: Side; b: Side; places: Plac
       <View style={s.heads}>
         <View style={s.headItem} />
         <View style={s.col}><Text style={s.headName} numberOfLines={2}>{A.name}</Text><Text style={s.headSub}>{t('here')}</Text></View>
-        <Pressable onPress={onChange} style={s.col} accessibilityRole="button" accessibilityLabel={t('Change the second place')}>
+        <Pressable onPress={onChange} style={[s.col, s.change]} accessibilityRole="button" accessibilityLabel={`${B.name}. ${t('Change the second place')}`}>
           <Text style={s.headName} numberOfLines={2}>{B.name}</Text>
           <Text style={[s.headSub, { color: C.primary }]}>{t('Change')}</Text>
         </Pressable>
@@ -132,7 +133,7 @@ function Comparison({ a, b, places, onChange }: { a: Side; b: Side; places: Plac
 
       {listA != null && listB != null && both.length ? (
         <Card style={{ padding: 16 }}>
-          <Text style={s.lead}>{t('Your Basket list')}</Text>
+          <Text style={s.lead} {...heading(2)}>{t('Your Basket list')}</Text>
           <View style={s.bigRow}>
             <Text style={[s.big, cheaper(listA, listB) === 'a' && s.win]}>{peso(listA)}</Text>
             <Text style={[s.big, cheaper(listA, listB) === 'b' && s.win]}>{peso(listB)}</Text>
@@ -238,6 +239,7 @@ const s = themed(() => ({
   heads: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 32, marginBottom: 10 },
   headItem: { flex: 1, minWidth: 0 },
   col: { width: 92, alignItems: 'flex-end' },
+  change: { minHeight: 44, justifyContent: 'flex-end' },
   headName: { fontSize: 14, fontWeight: '700', color: C.text, textAlign: 'right' },
   headSub: { fontSize: 12, color: C.muted, fontWeight: '600' },
   lead: { fontSize: 13, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
