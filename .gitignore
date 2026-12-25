@@ -34,6 +34,10 @@ app/.kotlin/
 .lighthouseci/
 lighthouse/
 
+# Playwright
+app/playwright-report/
+app/test-results/
+
 # misc
 .DS_Store
 npm-debug.*
