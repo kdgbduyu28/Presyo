@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Image, LayoutChangeEvent, Linking, StyleSheet, Text, View } from 'react-native';
+import { Image, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../i18n';
+import { linkTo } from '../lib/a11y';
 import { fitView, placeLabels, project, tilesFor } from '../lib/map';
 import { C, getScheme, R, themed } from '../theme';
 
@@ -30,19 +31,22 @@ export function MarketMap({ pins, you, height = 300, style }: {
     <View style={[s.box, { height }, style]} onLayout={onLayout}>
       {view ? (
         <>
-          {tilesFor(view, w, height).map((tile) => (
-            <Image key={tile.key} accessible={false} aria-hidden source={{ uri: tile.url }} style={[s.tile, { left: tile.x, top: tile.y },
-              getScheme() === 'dark' && { opacity: 0.75 }]} />
-          ))}
-          <View style={[s.you, at(you)]} accessibilityLabel={t('You are here')} />
-          {order.map((p) => <View key={`d${p.id}`} style={[s.dot, at(p), p.best && { backgroundColor: C.down }]} pointerEvents="none" />)}
-          {order.map((p, i) => (
-            <View key={p.id} pointerEvents="none"
-              style={[s.label, p.best && s.labelBest, { ...spots[i], width: labelW(p.label), height: LABEL_H }]}>
-              <Text style={[s.labelText, p.best && { color: '#fff' }]} numberOfLines={1}>{p.label}</Text>
-            </View>
-          ))}
-          <Text style={s.credit} accessibilityRole="link" onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright').catch(() => {})}>
+          {/* the same prices are in the list next to the map */}
+          <View style={StyleSheet.absoluteFill} role="img" aria-label={t('Map of {n} markets near you, with the prices listed on this page', { n: pins.length })}>
+            {tilesFor(view, w, height).map((tile) => (
+              <Image key={tile.key} accessible={false} aria-hidden source={{ uri: tile.url }} style={[s.tile, { left: tile.x, top: tile.y },
+                getScheme() === 'dark' && { opacity: 0.75 }]} />
+            ))}
+            <View style={[s.you, at(you)]} />
+            {order.map((p) => <View key={`d${p.id}`} style={[s.dot, at(p), p.best && { backgroundColor: C.down }]} pointerEvents="none" />)}
+            {order.map((p, i) => (
+              <View key={p.id} pointerEvents="none"
+                style={[s.label, p.best && s.labelBest, { ...spots[i], width: labelW(p.label), height: LABEL_H }]}>
+                <Text style={[s.labelText, p.best && { color: C.onPrimary }]} numberOfLines={1}>{p.label}</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={s.credit} {...linkTo('https://www.openstreetmap.org/copyright')}>
             © OpenStreetMap
           </Text>
         </>

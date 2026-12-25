@@ -1,4 +1,4 @@
-// Presyo service worker: lets the web app open offline.
+// Presyo service worker: lets the web app open offline and shows price alert notifications.
 // - Pages: network first (so new deploys show up), falling back to the cached copy.
 // - Hashed bundles, fonts and images under /_expo/static/ and /assets/: cache first,
 //   since a changed file gets a new name.
@@ -58,4 +58,39 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(networkFirst(req));
+});
+
+// Price alerts (src/push/message.ts writes { title, body, url }). Browsers require a visible
+// notification for every push, so an unreadable one still shows something.
+self.addEventListener('push', (event) => {
+  let msg = {};
+  try {
+    msg = event.data.json();
+  } catch {
+    // fall through to the defaults
+  }
+  event.waitUntil(
+    self.registration.showNotification(msg.title || 'Presyo', {
+      body: msg.body || '',
+      icon: '/logo192.png',
+      data: { url: msg.url || '/' },
+    }),
+  );
+});
+
+// Open the item. An open Presyo window is reloaded at that address, which also brings in today's prices.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window' }).then((wins) => {
+      const win = wins[0];
+      if (!win) return self.clients.openWindow(url.href);
+      return win
+        .focus()
+        .then((w) => w.navigate(url.href))
+        .catch(() => self.clients.openWindow(url.href));
+    }),
+  );
 });

@@ -1,16 +1,19 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, Text, useColorScheme, View } from 'react-native';
+import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SheetProvider } from '../components/Sheet';
+import { heading } from '../lib/a11y';
 import { setLang, t } from '../i18n';
 import { installErrorReporting, reportError } from '../lib/report';
+import { refreshOnReturn } from '../lib/data';
 import { registerServiceWorker } from '../lib/sw';
 import { PrefsProvider, usePrefs } from '../lib/prefs';
+import { PushProvider } from '../lib/push';
 import { WatchProvider } from '../lib/watch';
 import { C, setScheme } from '../theme';
 
@@ -18,11 +21,14 @@ installErrorReporting();
 
 export default function RootLayout() {
   useEffect(registerServiceWorker, []);
+  useEffect(refreshOnReturn, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <PrefsProvider>
-          <ThemedRoot />
+          <PushProvider>
+            <ThemedRoot />
+          </PushProvider>
         </PrefsProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
@@ -37,6 +43,14 @@ function ThemedRoot() {
   const scheme = prefs.theme === 'system' ? (system === 'dark' ? 'dark' : 'light') : prefs.theme;
   setScheme(scheme);
   setLang(prefs.lang);
+  useEffect(() => {
+    if (Platform.OS === 'web') document.documentElement.lang = prefs.lang;
+  }, [prefs.lang]);
+  // expo-router leaves the page title alone, so it is set here.
+  const pathname = usePathname();
+  useEffect(() => {
+    if (Platform.OS === 'web') document.title = pathname === '/settings' ? `${t('Settings')} · Presyo` : 'Presyo';
+  }, [pathname, prefs.lang]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   return (
     <View key={`${scheme}-${prefs.lang}-${epoch}`} style={{ flex: 1, backgroundColor: C.bg }}>
@@ -59,7 +73,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => reportError(error), [error]);
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: C.bg }}>
-      <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: C.text, textAlign: 'center' }}>
+      <Text {...heading(1)} style={{ fontSize: 20, fontWeight: '700', color: C.text, textAlign: 'center' }}>
         {t('Something went wrong')}
       </Text>
       <Text style={{ marginTop: 8, fontSize: 15, color: C.muted, textAlign: 'center', maxWidth: 360 }}>

@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { foodPrices } from '../lib/alerts';
 import { BASKET_ITEMS, BasketLine, basketFromAverages, basketHistory, basketTotals, OriginPref } from '../lib/basket';
 import { LatestFile, Market, SeriesFile, SummaryFile, useJson } from '../lib/data';
-import { peso, periodLabel, value } from '../lib/format';
+import { peso, periodLabel } from '../lib/format';
 import type { Spot } from '../lib/location';
 import { placeName } from '../lib/names';
 import { activeMarkets, foodSource, Place, PlacesFile } from '../lib/places';
@@ -12,7 +13,7 @@ import { BASKET_KEY, useStored } from '../lib/stored';
 import { t } from '../i18n';
 import { itemName } from '../i18n/items';
 import { C, R, themed } from '../theme';
-import { Card, Columns, Loading, Notice, SectionTitle } from './bits';
+import { Card, Columns, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 import { MarketMap } from './MarketMap';
 
 export const STARTER: BasketLine[] = [
@@ -58,13 +59,11 @@ export function BasketView({ place, spot, places, markets, wide }: {
 
   const estimate = useMemo(() => {
     if (!summary.data) return null;
-    const prices: Record<string, number> = {};
-    for (const it of summary.data.items) {
-      const v = value(it.last);
-      if (v != null) prices[it.key] = v;
-    }
-    return { ...basketFromAverages(lines, prices), period: summary.data.items[0]?.period };
-  }, [summary.data, lines]);
+    return {
+      ...basketFromAverages(lines, foodPrices(summary.data.items, prefs.origin)),
+      period: summary.data.items.map((it) => it.period).sort().at(-1),
+    };
+  }, [summary.data, lines, prefs.origin]);
 
   if (!ready) return <Loading />;
   const label = (k: string) => itemName(byKey.get(k)?.label ?? k);
@@ -80,7 +79,7 @@ export function BasketView({ place, spot, places, markets, wide }: {
             <View key={l.key} style={s.line}>
               <Text style={s.lineName} numberOfLines={1}>{label(l.key)}</Text>
               <Stepper onPress={() => setQty(l.key, +(l.qty - it.step).toFixed(2))} label="−" a11y={t('Less {item}', { item: label(l.key) })} />
-              <Text style={s.qty}>{qtyLabel(l.key, l.qty)}</Text>
+              <Text style={s.qty} aria-live="polite">{qtyLabel(l.key, l.qty)}</Text>
               <Stepper onPress={() => setQty(l.key, +(l.qty + it.step).toFixed(2))} label="+" a11y={t('More {item}', { item: label(l.key) })} />
             </View>
           );
@@ -105,7 +104,7 @@ export function BasketView({ place, spot, places, markets, wide }: {
   const priced = (
     <>
       {source?.kind === 'da' ? (
-        latest.loading ? <Loading /> : results && results.length ? (
+        latest.loading ? <Loading /> : latest.error ? <LoadFailed files={[latest]} /> : results && results.length ? (
           <>
             <SectionTitle>{t('Cost at markets within {km} km', { km: prefs.basketKm })}{prefs.favMarkets.length ? ` + ${t('favourites')}` : ''} · {latest.data ? periodLabel(latest.data.date) : ''}</SectionTitle>
             <Card>
@@ -136,7 +135,9 @@ export function BasketView({ place, spot, places, markets, wide }: {
             {results.some((r) => r.missing.length) ? <Text style={s.mapNote}>{t('* missing some items')}</Text> : null}
           </>
         ) : lines.length ? <Notice>{t('No DA-monitored market within {km} km reports these items. Raise the distance or add favourite markets in Settings.', { km: prefs.basketKm })}</Notice> : null
-      ) : estimate ? (
+      ) : summary.error ? (
+        <LoadFailed files={[summary]} missing={t('No food price data covers {place} yet.', { place: placeName(place, places) })} />
+      ) : summary.loading ? <Loading /> : estimate ? (
         <>
           <SectionTitle>{t('Estimated cost')}</SectionTitle>
           <Card style={{ padding: 16 }}>
@@ -188,6 +189,8 @@ function BasketHistory({ lines, source, origin }: {
   }, [loading, lines, origin, da, ...files.map((f) => f.data)]);
 
   if (loading) return <Loading />;
+  // a partial list would show a total that is too low
+  if (files.some((f) => f.error)) return <LoadFailed files={files} />;
   if (points.length < 2) return null;
   const totals = points.map((p) => p.total);
   const lo = Math.min(...totals) * 0.95;
@@ -198,7 +201,7 @@ function BasketHistory({ lines, source, origin }: {
   const missing = [...new Set(points.flatMap((p) => p.missing))];
   const vars = {
     amount: peso(Math.abs(diff)),
-    when: da ? t('{n} weeks ago', { n: points.length - 1 - points.indexOf(back) }) : periodLabel(back.period),
+    when: da ? t('{n} weeks ago', { n: Math.round((Date.parse(last.period) - Date.parse(back.period)) / (7 * 86_400_000)) }) : periodLabel(back.period),
   };
   return (
     <>
@@ -236,7 +239,7 @@ function Savings({ results }: { results: { total: number; missing: string[] }[] 
 
 function Stepper({ onPress, label, a11y }: { onPress: () => void; label: string; a11y: string }) {
   return (
-    <Pressable onPress={onPress} style={s.step} hitSlop={6} accessibilityRole="button" accessibilityLabel={a11y}>
+    <Pressable onPress={onPress} style={s.step} accessibilityRole="button" accessibilityLabel={a11y}>
       <Text style={s.stepText}>{label}</Text>
     </Pressable>
   );
@@ -244,19 +247,19 @@ function Stepper({ onPress, label, a11y }: { onPress: () => void; label: string;
 
 const s = themed(() => ({
   line: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10,
+    flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 5,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line,
   },
   lineName: { flex: 1, fontSize: 15, color: C.text, fontWeight: '600' },
-  qty: { minWidth: 92, textAlign: 'center', fontSize: 14, color: C.text, fontVariant: ['tabular-nums'] },
+  qty: { minWidth: 84, textAlign: 'center', fontSize: 14, color: C.text, fontVariant: ['tabular-nums'] },
   step: {
-    width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: C.line,
+    width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.line,
     alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg,
   },
   stepText: { fontSize: 18, color: C.text, fontWeight: '600', marginTop: -2 },
   empty: { padding: 16, color: C.muted },
   addWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 16, marginBottom: 16 },
-  add: { borderRadius: R.pill, borderWidth: 1, borderStyle: 'dashed', borderColor: C.faint, paddingHorizontal: 12, paddingVertical: 6 },
+  add: { borderRadius: R.pill, borderWidth: 1, borderStyle: 'dashed', borderColor: C.faint, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
   addText: { fontSize: 13, color: C.muted, fontWeight: '600' },
   result: {
     flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12,

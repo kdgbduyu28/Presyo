@@ -4,6 +4,7 @@ import Animated, { SlideInDown, SlideInRight, SlideOutDown, SlideOutRight } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../i18n';
+import { behindDialog, heading, useFocusOnMount } from '../lib/a11y';
 import { C, MAX_WIDTH, themed, WIDE } from '../theme';
 
 type Open = { title?: string; body: ReactNode; onClose?: () => void } | null;
@@ -13,13 +14,25 @@ const Ctx = createContext<(s: Open) => void>(() => {});
  *  inside scroll views, so drawing them in place would clip them. */
 export function SheetProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState<Open>(null);
+  // Web: the control that opened the sheet gets the keyboard back when it closes.
+  const opener = useRef<HTMLElement | null>(null);
+  const show = useCallback((next: Open) => {
+    if (next && Platform.OS === 'web') opener.current ??= document.activeElement as HTMLElement | null;
+    setOpen(next);
+  }, []);
   const close = useCallback(() => {
     open?.onClose?.();
     setOpen(null);
   }, [open]);
+  const isOpen = open != null;
+  useEffect(() => {
+    if (isOpen || !opener.current) return;
+    if (opener.current.isConnected) opener.current.focus();
+    opener.current = null;
+  }, [isOpen]);
   return (
-    <Ctx.Provider value={setOpen}>
-      {children}
+    <Ctx.Provider value={show}>
+      <View style={{ flex: 1 }} {...behindDialog(isOpen)}>{children}</View>
       {open ? <Panel title={open.title} onClose={close}>{open.body}</Panel> : null}
     </Ctx.Provider>
   );
@@ -52,6 +65,8 @@ export function Sheet({ open, onClose, title, children }: {
 function Panel({ title, onClose, children }: { title?: string; onClose: () => void; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const wide = useWindowDimensions().width >= WIDE;
+  // The dialog itself takes focus: what is inside stays hidden until the slide-in starts.
+  const dialog = useFocusOnMount();
 
   // Esc closes the sheet on the web.
   useEffect(() => {
@@ -65,22 +80,24 @@ function Panel({ title, onClose, children }: { title?: string; onClose: () => vo
   return (
     <View style={StyleSheet.absoluteFill}>
       <View style={[s.backdrop, wide && s.backdropWide]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')} />
+        {/* a big target for touch and mouse; everyone else has ✕ and Esc */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} tabIndex={-1} aria-hidden />
       </View>
       {/* Phones: bottom sheet. Wide screens: side panel next to the list. */}
-      <View style={[s.dock, wide && s.dockWide]} pointerEvents="box-none">
+      <View ref={dialog} style={[s.dock, wide && s.dockWide]} pointerEvents="box-none"
+        role="dialog" aria-modal aria-label={title} tabIndex={-1}>
         <Animated.View
           entering={wide ? SlideInRight.duration(220) : SlideInDown.duration(240)}
           exiting={wide ? SlideOutRight.duration(160) : SlideOutDown.duration(180)}
           style={[wide ? s.side : s.panel, { paddingBottom: Math.max(insets.bottom, 12), paddingTop: wide ? insets.top : 0 }]}
         >
           <View style={s.head}>
-            <Text style={s.title} numberOfLines={2}>{title}</Text>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Close')}>
+            <Text style={s.title} numberOfLines={2} {...heading(2)}>{title}</Text>
+            <Pressable onPress={onClose} style={s.closeButton} accessibilityRole="button" accessibilityLabel={t('Close')}>
               <Text style={s.close}>✕</Text>
             </Pressable>
           </View>
-          <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={s.body} tabIndex={0} keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
         </Animated.View>
@@ -92,7 +109,7 @@ function Panel({ title, onClose, children }: { title?: string; onClose: () => vo
 const s = themed(() => ({
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: C.overlay },
   backdropWide: { backgroundColor: 'rgba(0,0,0,0.25)' },
-  dock: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end', alignItems: 'center' },
+  dock: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end', alignItems: 'center', outlineWidth: 0 },
   dockWide: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'stretch' },
   side: {
     width: 460,
@@ -111,9 +128,10 @@ const s = themed(() => ({
   },
   head: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8,
+    paddingLeft: 16, paddingRight: 6, paddingTop: 8, paddingBottom: 2,
   },
   title: { flex: 1, fontSize: 18, fontWeight: '700', color: C.text },
+  closeButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   close: { fontSize: 18, color: C.muted },
   body: { paddingHorizontal: 16, paddingBottom: 8 },
 }));

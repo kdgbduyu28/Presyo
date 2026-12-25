@@ -1,15 +1,16 @@
 import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { alertScope } from '../lib/alerts';
 import { Market, SeriesFile, SeriesItem, useJson } from '../lib/data';
 import { useSlashToFocus } from '../lib/hotkey';
-import { lastTwo, peso, value } from '../lib/format';
+import { lastTwo, peso, periodLabel, value } from '../lib/format';
 import type { Spot } from '../lib/location';
 import { fold, FoodSource } from '../lib/places';
 import { t } from '../i18n';
 import { filipinoName, itemName } from '../i18n/items';
 import { C, R, TAB_LABELS, tabLabel, themed } from '../theme';
-import { Card, Loading, PriceRow } from './bits';
+import { Card, LoadFailed, Loading, PriceRow } from './bits';
 import { ItemDetail, titleOf } from './FoodView';
 import { Sheet } from './Sheet';
 
@@ -36,6 +37,7 @@ export function Search({ source, spot, markets }: { source: FoodSource | null; s
   ];
   const srp = useJson<Srp>(on ? 'grocery/srp.json' : null);
   const loading = files.some((f) => f.loading) || srp.loading;
+  const failed = [...files, srp].some((f) => f.error);
 
   const results = useMemo(() => {
     if (!on) return { items: [], grocery: [] };
@@ -56,6 +58,8 @@ export function Search({ source, spot, markets }: { source: FoodSource | null; s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, q, srp.data, ...files.map((f) => f.data)]);
 
+  const found = results.items.length + results.grocery.length;
+
   return (
     <View>
       <TextInput
@@ -69,16 +73,23 @@ export function Search({ source, spot, markets }: { source: FoodSource | null; s
         accessibilityLabel={t('Search prices')}
         clearButtonMode="while-editing"
       />
+      {/* always there, so screen readers hear it change */}
+      <View aria-live="polite">
+        {on && !loading && (found || !failed) ? (
+          <Text style={s.none}>{found ? t('{n} found', { n: found }) : t('No matches for “{q}”.', { q })}</Text>
+        ) : null}
+      </View>
       {on ? (
         loading ? <Loading /> : (
           <>
+            {failed ? <LoadFailed files={[...files, srp]} /> : null}
             {results.items.length ? (
               <Card>
                 {results.items.map(({ it, periods }) => {
                   const { last, prev, lastIdx } = lastTwo(it.s);
                   return (
-                    <PriceRow key={`${it.cat}|${it.item}|${it.spec}|${it.origin}`} title={itemName(it.item)}
-                      subtitle={[tabLabel(it.cat), it.spec].filter(Boolean).join(' · ')}
+                    <PriceRow key={`${it.cat}|${it.item}|${it.spec}|${it.origin}`} title={itemName(it.item)} item={it.item}
+                      subtitle={[tabLabel(it.cat), it.spec, lastIdx < periods.length - 1 ? t('as of {date}', { date: periodLabel(periods[lastIdx]) }) : null].filter(Boolean).join(' · ')}
                       badge={it.origin === 'imported' ? t('Imported') : it.origin === 'local' ? t('Local') : undefined}
                       price={it.s[lastIdx] ?? null} unit={it.unit} last={last} prev={prev}
                       onPress={() => setOpen({ item: it, periods })} />
@@ -99,13 +110,12 @@ export function Search({ source, spot, markets }: { source: FoodSource | null; s
                 ))}
               </Card>
             ) : null}
-            {!results.items.length && !results.grocery.length ? <Text style={s.none}>{t('No matches for “{q}”.', { q })}</Text> : null}
           </>
         )
       ) : null}
       <Sheet open={open != null} onClose={() => setOpen(null)} title={open ? titleOf(open.item) : ''}>
         {open ? (
-          <ItemDetail item={open.item} periods={open.periods}
+          <ItemDetail item={open.item} periods={open.periods} area={alertScope(source) ?? 'ncr'}
             cadence={source?.kind === 'da' ? 'day' : 'month'} compare={da ? { spot, markets } : undefined}
             where={da ? `${t('Metro Manila average')} · DA Bantay Presyo` : 'PSA'} />
         ) : null}
@@ -116,8 +126,8 @@ export function Search({ source, spot, markets }: { source: FoodSource | null; s
 
 const s = themed(() => ({
   input: {
-    marginHorizontal: 16, marginBottom: 12, borderWidth: 1, borderColor: C.line, borderRadius: R.lg,
-    paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: C.text, backgroundColor: C.card,
+    marginHorizontal: 16, marginBottom: 12, borderWidth: 1, borderColor: C.faint, borderRadius: R.lg,
+    paddingHorizontal: 14, minHeight: 44, fontSize: 15, color: C.text, backgroundColor: C.card,
   },
   srp: {
     flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10,

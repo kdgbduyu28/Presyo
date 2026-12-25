@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { GadgetFile, GadgetIndex, GadgetModel, load, SummaryItem, useJson } from '../lib/data';
-import { value } from '../lib/format';
+import { foodPrices, type Prices } from '../lib/alerts';
+import { GadgetFile, GadgetIndex, GadgetModel, load, SummaryItem, useJson, useRound } from '../lib/data';
 import { bestOffer, metAlerts, parseGadgetId } from '../lib/gadgets';
 import { usePrefs } from '../lib/prefs';
 import { useWatch } from '../lib/watch';
 import { t } from '../i18n';
+import { itemName } from '../i18n/items';
+import { heading } from '../lib/a11y';
+import { UNIT_LABEL } from '../lib/format';
 import { C, themed } from '../theme';
 import { Card, SectionTitle } from './bits';
 import { whole } from './GadgetsView';
@@ -17,6 +20,7 @@ type Pick = { id: string; name: string; spec: string; price: number | null; stor
 function useGadgetPicks(ids: string[]): Pick[] {
   const [picks, setPicks] = useState<Pick[]>([]);
   const wanted = ids.join(',');
+  const fetched = useRound();
   useEffect(() => {
     let live = true;
     const parsed = ids.map((id) => ({ id, ...parseGadgetId(id)! }));
@@ -36,7 +40,7 @@ function useGadgetPicks(ids: string[]): Pick[] {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wanted]);
+  }, [wanted, fetched]);
   return picks;
 }
 
@@ -49,15 +53,16 @@ export function TodayGadgets({ food, onOpenTab }: { food: SummaryItem[]; onOpenT
   const picks = useGadgetPicks(ids);
   const storeName = (id?: string) => idx.data?.stores.find((s) => s.id === id)?.name ?? '';
 
-  const prices: Record<string, number | null> = {};
+  // Same prices as the push notifications (lib/alerts.ts).
+  const prices: Prices = foodPrices(food, prefs.origin);
   for (const p of picks) prices[p.id] = p.price;
-  for (const it of food) if (it.key) prices[it.key] = value(it.last);
   const met = metAlerts(prefs.alerts, prices);
   const labelOf = (id: string) => {
     const p = picks.find((x) => x.id === id);
     if (p) return `${p.name} ${p.spec}`;
-    return food.find((it) => it.key === id)?.item ?? id;
+    return itemName(food.find((it) => it.key === id)?.item ?? id);
   };
+  const per = (id: string) => UNIT_LABEL[food.find((it) => it.key === id)?.unit ?? ''] ?? '';
   const open = (id: string) => {
     const g = parseGadgetId(id);
     if (g) {
@@ -72,18 +77,18 @@ export function TodayGadgets({ food, onOpenTab }: { food: SummaryItem[]; onOpenT
 
   const mine = picks.filter((p) => watch.has(p.id));
   const deals = (idx.data?.deals ?? []).map((k) => idx.data!.models.find((m) => m.key === k))
-    .filter((m): m is GadgetModel => !!m).slice(0, 3);
+    .filter((m): m is GadgetModel => !!m?.deal).slice(0, 3);
 
   return (
     <>
       {Object.keys(met).length ? (
         <View style={s.alert}>
-          <Text style={s.alertTitle}>🔔 {Object.keys(met).length > 1 ? t('Price alerts') : t('Price alert')}</Text>
+          <Text style={s.alertTitle} {...heading(2)}>🔔 {Object.keys(met).length > 1 ? t('Price alerts') : t('Price alert')}</Text>
           {Object.entries(met).map(([id, price]) => (
-            <Pressable key={id} onPress={() => open(id)} accessibilityRole="button">
+            <Pressable key={id} onPress={() => open(id)} style={s.alertRow} accessibilityRole="button">
               <Text style={s.alertText}>
                 <Text style={s.bold}>{labelOf(id)}</Text>{' '}
-                {t('is {price} — at or below your {target} target', { price: whole(price), target: whole(prefs.alerts[id]) })} ›
+                {t('is {price} — at or below your {target} target', { price: `${whole(price)}${per(id)}`, target: whole(prefs.alerts[id]) })} ›
               </Text>
             </Pressable>
           ))}
@@ -142,6 +147,7 @@ const s = themed(() => ({
     marginHorizontal: 16, marginBottom: 12, padding: 12, gap: 6,
   },
   alertTitle: { fontSize: 14, fontWeight: '800', color: C.down },
+  alertRow: { minHeight: 44, justifyContent: 'center' },
   alertText: { fontSize: 14, color: C.text, lineHeight: 19 },
   bold: { fontWeight: '700' },
   row: {

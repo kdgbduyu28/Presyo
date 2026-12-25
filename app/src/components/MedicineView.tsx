@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Linking, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { linkTo } from '../lib/a11y';
 import { MedicineFile, MedicineItem, useJson } from '../lib/data';
 import { peso, periodLabel } from '../lib/format';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
-import { Card, Chips, Loading, Notice, SectionTitle } from './bits';
+import { Card, Chips, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 
 // Medicines people buy most at the botika; the list starts with these.
 const COMMON = ['paracetamol', 'ibuprofen', 'mefenamic acid', 'amoxicillin', 'co-amoxiclav', 'cefalexin', 'azithromycin',
@@ -17,7 +18,8 @@ const MAX = 80;
 
 /** DOH Drug Price Reference Index + legal maximum retail prices, searchable. */
 export function MedicineView() {
-  const { data, loading, error } = useJson<MedicineFile>('medicine.json');
+  const file = useJson<MedicineFile>('medicine.json');
+  const { data, loading } = file;
   const [q, setQ] = useState('');
   const [mode, setMode] = useState<'common' | 'mrp' | 'all'>('common');
 
@@ -45,7 +47,8 @@ export function MedicineView() {
   }, [data, q, mode]);
 
   if (loading) return <Loading />;
-  if (!data?.items.length) return <Notice tone="warn">{t("Medicine prices aren't available right now")}{error ? ` (${error})` : ''}.</Notice>;
+  if (file.error) return <LoadFailed files={[file]} />;
+  if (!data?.items.length) return <Notice tone="warn">{t("Medicine prices aren't available right now")}.</Notice>;
 
   return (
     <View>
@@ -55,18 +58,20 @@ export function MedicineView() {
           clearButtonMode="while-editing" />
       </View>
       {!q ? (
-        <Chips options={[
+        <Chips label={t('Medicine list')} options={[
           { id: 'common', label: t('Common') },
           { id: 'mrp', label: t('Price-capped (MRP)') },
           { id: 'all', label: t('All {n}', { n: data.items.length }) },
         ]} value={mode} onChange={setMode} />
       ) : null}
 
-      <SectionTitle>
-        {q ? t('{n} found', { n: list.length }) : mode === 'mrp' ? t('Legal maximum retail prices')
-          : mode === 'common' ? t('Common medicines') : t('All medicines')}
-        {' '}· {t('per unit')}
-      </SectionTitle>
+      <View aria-live="polite">
+        <SectionTitle>
+          {q ? t('{n} found', { n: list.length }) : mode === 'mrp' ? t('Legal maximum retail prices')
+            : mode === 'common' ? t('Common medicines') : t('All medicines')}
+          {' '}· {t('per unit')}
+        </SectionTitle>
+      </View>
       {list.length ? (
         <Card>{list.slice(0, MAX).map((it, i) => <MedRow key={`${it.name}|${it.desc}|${i}`} it={it} />)}</Card>
       ) : (
@@ -81,7 +86,7 @@ export function MedicineView() {
         <Text style={s.bold}>{t('Legal max (MRP)')}</Text>: {t('the most a drugstore may charge for a price-regulated medicine')}
         {data.mrp ? ` (${t('DOH list of {date}', { date: `${periodLabel(data.mrp.date)} ${data.mrp.date.slice(0, 4)}` })})` : ''}.{' '}
         {t('Generic name only; brands may differ.')}{' '}
-        <Text style={s.link} accessibilityRole="link" onPress={() => Linking.openURL('https://dpri.doh.gov.ph/').catch(() => {})}>dpri.doh.gov.ph</Text>
+        <Text style={s.link} {...linkTo('https://dpri.doh.gov.ph/')}>dpri.doh.gov.ph</Text>
       </Text>
     </View>
   );
@@ -119,8 +124,8 @@ function MedRow({ it }: { it: MedicineItem }) {
 const s = themed(() => ({
   searchBox: { paddingHorizontal: 16, paddingBottom: 12 },
   search: {
-    backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, borderRadius: R.lg,
-    paddingHorizontal: 14, paddingVertical: 10, fontSize: 16, color: C.text,
+    backgroundColor: C.card, borderWidth: 1, borderColor: C.faint, borderRadius: R.lg,
+    paddingHorizontal: 14, minHeight: 44, fontSize: 16, color: C.text,
   },
   row: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 11,
@@ -134,5 +139,5 @@ const s = themed(() => ({
   more: { fontSize: 12, color: C.muted, marginHorizontal: 16, marginBottom: 12 },
   source: { fontSize: 12, color: C.faint, marginHorizontal: 16, marginBottom: 24, lineHeight: 17 },
   bold: { fontWeight: '700', color: C.muted },
-  link: { color: C.primary, fontWeight: '600' },
+  link: { color: C.primary, fontWeight: '600', textDecorationLine: 'underline' },
 }));

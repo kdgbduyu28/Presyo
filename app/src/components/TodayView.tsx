@@ -3,17 +3,19 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { pickVariant } from '../lib/basket';
 import { FuelFile, Market, SummaryFile, SummaryItem, useJson } from '../lib/data';
-import { peso, periodLabel, value } from '../lib/format';
+import { peso, periodLabel, soldInTrays, TRAY, value } from '../lib/format';
+import { isStale, previousPrice } from '../lib/fuel';
 import type { Spot } from '../lib/location';
 import { placeName } from '../lib/names';
 import { foodSource, fuelArea, Place, PlacesFile } from '../lib/places';
 import { SEEN_KEY, useStored } from '../lib/stored';
+import { sinceVisit, snapshot } from '../lib/visits';
 import { usePrefs } from '../lib/prefs';
 import { useWatch } from '../lib/watch';
 import { itemName } from '../i18n/items';
 import { t } from '../i18n';
 import { C, tabLabel, themed } from '../theme';
-import { Card, Columns, Loading, Notice, PriceRow, SectionTitle } from './bits';
+import { Card, Columns, LoadFailed, Loading, Notice, PriceRow, SectionTitle } from './bits';
 import { AdjustmentBanner, useLatestAdjustment, useLpg } from './FuelExtras';
 import { Search } from './Search';
 import { TodayGadgets } from './TodayGadgets';
@@ -32,23 +34,25 @@ export function TodayView({ place, spot, places, markets, onOpenTab, wide }: {
   const adjustment = useLatestAdjustment();
   const fuel = useFuelHeadline(place, spot, places, prefs.fuel);
   const lpg = useLpg(place, spot, places);
-  const sinceLast = useSinceLastVisit(scope, summary.data?.items);
-
   const items = useMemo(() => (summary.data?.items ?? []).map((it) => pickVariant(it, prefs.origin)),
     [summary.data, prefs.origin]);
+  const sinceLast = useSinceLastVisit(scope, summary.data?.items, items);
+  const newest = items.map((it) => it.period).sort().at(-1);
   const mine = items.filter((it) => watch.has(it.key));
   const where = source?.kind === 'da'
     ? t('Metro Manila average (DA, daily)')
     : source ? t('{area} average (PSA, monthly)', { area: source.level === 'city' ? placeName(place, places, { short: true }) : places.names[source.code] }) : '';
 
   const row = (it: SummaryItem) => {
-    const delta = sinceLast[it.key];
+    const delta = (sinceLast[it.key] ?? 0) * (soldInTrays(it.item, it.unit, prefs.eggs) ? TRAY : 1);
     return (
       <PriceRow
         key={it.key}
         title={itemName(it.item)}
+        item={it.item}
         subtitle={[
           it.origin === 'imported' && !/imported/i.test(it.item) ? t('Imported') : null,
+          it.period !== newest ? t('as of {date}', { date: periodLabel(it.period) }) : null,
           delta ? `${delta > 0 ? '▲' : '▼'} ${t('{amount} since your last visit', { amount: peso(Math.abs(delta)) })}` : null,
         ].filter(Boolean).join(' · ') || undefined}
         starred={watch.has(it.key)}
@@ -76,7 +80,7 @@ export function TodayView({ place, spot, places, markets, onOpenTab, wide }: {
           <SectionTitle>{t('Fuel & cooking gas')}</SectionTitle>
           <Card>
             {fuel?.rows.map((f) => (
-              <PriceRow key={f.key} title={f.label} subtitle={fuel.where} price={f.price} unit="L"
+              <PriceRow key={f.key} title={f.label} subtitle={[fuel.where, fuel.asOf].filter(Boolean).join(' · ')} price={f.price} unit="L"
                 last={f.price} prev={f.prev} onPress={() => onOpenTab('fuel')} />
             ))}
             {lpg ? (
@@ -101,7 +105,9 @@ export function TodayView({ place, spot, places, markets, onOpenTab, wide }: {
     </>
   );
 
-  const right = summary.loading ? <Loading /> : !items.length ? (
+  const right = summary.loading ? <Loading /> : summary.error ? (
+    <LoadFailed files={[summary]} missing={t('No food price data covers {place} yet.', { place: placeName(place, places) })} />
+  ) : !items.length ? (
     <Notice tone="warn">{t('No food price data covers {place} yet.', { place: placeName(place, places) })}</Notice>
   ) : (
     <>
@@ -116,7 +122,7 @@ export function TodayView({ place, spot, places, markets, onOpenTab, wide }: {
         );
       })}
       <Text style={s.source}>
-        {where} · {t('latest {date}. Tap an item for the full list.', { date: periodLabel(items[0].period) })}
+        {where} · {t('latest {date}. Tap an item for the full list.', { date: periodLabel(newest!) })}
       </Text>
     </>
   );
@@ -136,21 +142,21 @@ export function useFuelHeadline(place: Place, spot: Spot, places: PlacesFile, pr
   return useMemo(() => {
     if (!area || !data?.weeks.length) return null;
     const weeks = data.weeks;
-    const pick = (w: FuelFile['weeks'][number] | undefined, key: string) =>
-      value(w?.rows.find((r) => r.key === key && !r.brand)?.p ?? null);
     const latest = weeks[weeks.length - 1];
-    const prev = weeks[weeks.length - 2];
+    const common = (key: string) => value(latest.rows.find((r) => r.key === key && !r.brand)?.p ?? null);
     const keys = [preferred, ...['fuel_ron91', 'fuel_diesel'].filter((k) => k !== preferred)].slice(0, 2);
     const rows = keys
-      .map((key) => ({ key, label: t(FUEL_LABEL[key] ?? key), price: pick(latest, key), prev: pick(prev, key) }))
+      .map((key) => ({ key, label: t(FUEL_LABEL[key] ?? key), price: common(key), prev: previousPrice(weeks, key) }))
       .filter((r) => r.price != null);
     const where = `${placeName(area.place, places, { short: true })}${area.km > 0 ? ` (${area.km.toFixed(0)} km)` : ''}`;
-    return rows.length ? { rows, where } : null;
+    /** said next to the price when DOE hasn't reported this area lately */
+    const asOf = isStale(latest.end) ? t('as of {date}', { date: periodLabel(latest.end) }) : null;
+    return rows.length ? { rows, where, asOf } : null;
   }, [area, data, places, preferred]);
 }
 
 /** Price change per key since the previous visit (stored on the device). */
-function useSinceLastVisit(scope: string | null, items?: SummaryItem[]) {
+function useSinceLastVisit(scope: string | null, items: SummaryItem[] | undefined, shown: SummaryItem[]) {
   const [seen, setSeen, ready] = useStored<Record<string, number>>(SEEN_KEY, {});
   const [baseline, setBaseline] = useState<Record<string, number> | null>(null);
   const saved = useRef<string | null>(null);
@@ -159,24 +165,10 @@ function useSinceLastVisit(scope: string | null, items?: SummaryItem[]) {
     if (!ready || !scope || !items?.length || saved.current === scope) return;
     saved.current = scope;
     setBaseline(seen);
-    const next = { ...seen };
-    for (const it of items) {
-      const v = value(it.last);
-      if (v != null) next[`${scope}:${it.key}`] = v;
-    }
-    setSeen(next);
+    setSeen({ ...seen, ...snapshot(scope, items) });
   }, [ready, scope, items, seen, setSeen]);
 
-  return useMemo(() => {
-    const out: Record<string, number> = {};
-    if (!baseline || !scope || !items) return out;
-    for (const it of items) {
-      const before = baseline[`${scope}:${it.key}`];
-      const now = value(it.last);
-      if (before != null && now != null && Math.abs(now - before) >= 0.01) out[it.key] = now - before;
-    }
-    return out;
-  }, [baseline, scope, items]);
+  return useMemo(() => (baseline && scope ? sinceVisit(scope, shown, baseline) : {}), [baseline, scope, shown]);
 }
 
 const s = themed(() => ({

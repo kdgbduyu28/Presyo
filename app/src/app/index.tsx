@@ -1,11 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BasketView } from '../components/BasketView';
 import { CompareView } from '../components/CompareView';
-import { Chips, Loading, Notice } from '../components/bits';
+import { Chips, LoadFailed, Loading } from '../components/bits';
 import { FaresView } from '../components/FaresView';
 import { FoodView } from '../components/FoodView';
 import { ForexView } from '../components/ForexView';
@@ -18,12 +18,15 @@ import { PowerView } from '../components/PowerView';
 import { Sheet } from '../components/Sheet';
 import { TodayView } from '../components/TodayView';
 import { WaterView } from '../components/WaterView';
+import { heading, navButton } from '../lib/a11y';
+import { alertScope } from '../lib/alerts';
 import { Market, Meta, PlacesFile, useJson } from '../lib/data';
-import { periodLabel } from '../lib/format';
+import { manilaDate, periodLabel } from '../lib/format';
 import { locate, Spot, useSpot } from '../lib/location';
 import { placeName } from '../lib/names';
-import { nearestPlace } from '../lib/places';
+import { foodSource, nearestPlace } from '../lib/places';
 import { usePrefs, withRecent } from '../lib/prefs';
+import { usePush } from '../lib/push';
 import { t } from '../i18n';
 import { C, MAX_WIDTH, R, tabLabel, themed, WIDE } from '../theme';
 
@@ -34,6 +37,7 @@ type Tab = (typeof TABS)[number];
 // Survive the remount that a theme change or "clear data" does.
 let lastTab: Tab | null = null;
 let gpsRefreshed = false;
+let alertOpened = false;
 
 export default function Home() {
   const insets = useSafeAreaInsets();
@@ -41,10 +45,17 @@ export default function Home() {
   const wide = width >= WIDE;
   const { prefs, set } = usePrefs();
   const [spot, setSpot] = useSpot();
-  const tabs = TABS.filter((id) => id === 'today' || !prefs.hiddenTabs.includes(id));
+  // The static price pages link to /?tab=fuel and so on; a price notification adds &alert=<item>.
+  const { tab: linked, alert } = useLocalSearchParams<{ tab?: string; alert?: string }>();
+  // A link to a tab hidden in Settings still opens it.
+  const tabs = TABS.filter((id) => id === 'today' || id === linked || !prefs.hiddenTabs.includes(id));
   const start = (tabs as readonly string[]).includes(prefs.startTab) ? (prefs.startTab as Tab) : 'today';
-  // The static price pages link to /?tab=fuel and so on.
-  const { tab: linked } = useLocalSearchParams<{ tab?: string }>();
+  const [openItem, setOpenItem] = useState<string | null>(
+    !alertOpened && (tabs as readonly string[]).includes(linked ?? '') ? alert ?? null : null);
+  const itemOpened = useCallback(() => {
+    alertOpened = true;
+    setOpenItem(null);
+  }, []);
   const [tabState, setTab] = useState<Tab>(lastTab ?? ((tabs as readonly string[]).includes(linked ?? '') ? (linked as Tab) : start));
   const tab = tabs.includes(tabState) ? tabState : 'today';
   const scroller = useRef<ScrollView>(null);
@@ -69,6 +80,13 @@ export default function Home() {
     () => (spot && places.data ? nearestPlace(places.data.rows, spot.lat, spot.lng)?.place ?? null : null),
     [spot, places.data],
   );
+
+  // Notifications follow the same area's prices as Today.
+  const { setPlace } = usePush();
+  const alertPlace = here && places.data ? alertScope(foodSource(here, places.data.psa)) : undefined;
+  useEffect(() => {
+    if (alertPlace !== undefined) setPlace(alertPlace);
+  }, [alertPlace, setPlace]);
 
   const pick = (sp: Spot, label?: { code: string; name: string }) => {
     setSpot(sp);
@@ -97,17 +115,17 @@ export default function Home() {
       ) : tab === 'forex' ? (
         <ForexView wide={wide} />
       ) : tab === 'gadgets' ? (
-        <GadgetsView wide={wide} />
+        <GadgetsView wide={wide} openItem={openItem} onOpened={itemOpened} />
       ) : tab === 'medicine' ? (
         <MedicineView />
       ) : tab === 'fuel' ? (
         <FuelView place={here} spot={spot} places={places.data!} wide={wide} />
       ) : (
-        <FoodView cat={tab} place={here} spot={spot} places={places.data!} markets={markets.data!} />
+        <FoodView cat={tab} place={here} spot={spot} places={places.data!} markets={markets.data!} openItem={openItem} onOpened={itemOpened} />
       )}
       <Text style={s.footer}>
         {t('Data from DA Bantay Presyo, PSA OpenSTAT, DOE (pump prices, LPG, price notices, electricity), DTI (SRP), Meralco, MWSS, LTFRB, BSP (exchange rates), DOH (medicine) and store websites (gadgets)')}
-        {meta.data ? ` · ${t('updated {date}', { date: periodLabel(meta.data.generated_at.slice(0, 10)) })}` : ''}.{' '}
+        {meta.data ? ` · ${t('updated {date}', { date: periodLabel(manilaDate(meta.data.generated_at)) })}` : ''}.{' '}
         {t('Presyo is not affiliated with the government.')}
       </Text>
     </ScrollView>
@@ -115,7 +133,7 @@ export default function Home() {
 
   const onboarding = (
     <ScrollView contentContainerStyle={s.onboard}>
-      <Text style={s.h1}>{t('Where do you buy?')}</Text>
+      <Text style={s.h1} {...heading(2)}>{t('Where do you buy?')}</Text>
       <Text style={s.lead}>
         {t('Presyo shows the latest government-monitored prices of rice, fuel, meat, vegetables, seafood, groceries, LPG, electricity, water and fares for your area, plus exchange rates, medicine reference prices and gadget prices across stores.')}
       </Text>
@@ -124,7 +142,7 @@ export default function Home() {
   );
 
   const body = !ready
-    ? (places.error ? <Notice tone="warn">{t("Couldn't load data: {error}", { error: places.error })}</Notice> : <Loading />)
+    ? (places.error || markets.error ? <LoadFailed files={[places, markets]} /> : <Loading />)
     : content ?? onboarding;
 
   const locationButton = here && places.data ? (
@@ -137,48 +155,48 @@ export default function Home() {
 
   return (
     <View style={[s.screen, { paddingTop: insets.top }]}>
-      <Stack.Screen options={{ title: 'Presyo' }} />
+      <Stack.Screen options={{ title: content && tab !== 'today' ? `${tabLabel(tab)} · Presyo` : 'Presyo' }} />
       {wide ? (
         <View style={s.wideRow}>
-          <View style={s.sidebar}>
-            <Text style={s.brand}>Presyo</Text>
+          <ScrollView style={s.sidebarScroll} contentContainerStyle={s.sidebar}>
+            <Text style={s.brand} {...heading(1)}>Presyo</Text>
             <Text style={s.tagline}>{t('Palengke & pump prices near you')}</Text>
             <View style={{ height: 16 }} />
             {locationButton}
             <View style={{ height: 12 }} />
-            {content ? tabs.map((id) => {
+            {content ? <View role="navigation" aria-label={t('Sections')}>{tabs.map((id) => {
               const on = id === tab;
               return (
                 <Pressable key={id} onPress={() => openTab(id)} style={[s.nav, on && s.navOn]}
-                  accessibilityRole="button" accessibilityState={{ selected: on }}>
+                  {...navButton(on)}>
                   <Text style={[s.navText, on && s.navTextOn]}>{tabLabel(id)}</Text>
                 </Pressable>
               );
-            }) : null}
+            })}</View> : null}
             <View style={{ flex: 1 }} />
             <Pressable onPress={() => router.push('/settings')} style={s.nav} accessibilityRole="button">
               <Text style={s.navText}>⚙︎  {t('Settings')}</Text>
             </Pressable>
-          </View>
-          <View style={s.wideMain}>{body}</View>
+          </ScrollView>
+          <View style={s.wideMain} role="main">{body}</View>
         </View>
       ) : (
         <View style={s.column}>
           <View style={s.header}>
             <View style={{ flex: 1 }}>
-              <Text style={s.brand}>Presyo</Text>
+              <Text style={s.brand} {...heading(1)}>Presyo</Text>
               <Text style={s.tagline}>{t('Palengke & pump prices near you')}</Text>
             </View>
             {locationButton}
-            <Pressable onPress={() => router.push('/settings')} style={s.gear} hitSlop={8}
+            <Pressable onPress={() => router.push('/settings')} style={s.gear}
               accessibilityRole="button" accessibilityLabel={t('Settings')}>
               <Text style={s.gearText}>⚙︎</Text>
             </Pressable>
           </View>
           {content ? (
-            <Chips options={tabs.map((id) => ({ id, label: tabLabel(id) }))} value={tab} onChange={openTab} />
+            <Chips nav label={t('Sections')} options={tabs.map((id) => ({ id, label: tabLabel(id) }))} value={tab} onChange={openTab} />
           ) : null}
-          {body}
+          <View style={{ flex: 1 }} role="main">{body}</View>
         </View>
       )}
 
@@ -198,14 +216,14 @@ const s = themed(() => ({
   brand: { fontSize: 26, fontWeight: '800', color: C.primary, letterSpacing: -0.5 },
   tagline: { fontSize: 13, color: C.muted },
   loc: {
-    backgroundColor: C.card, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, maxWidth: 200,
+    backgroundColor: C.card, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 4, minHeight: 44, justifyContent: 'center', maxWidth: 200,
     borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'flex-end',
   },
   locWide: { maxWidth: undefined, alignItems: 'flex-start' },
   locText: { fontSize: 14, fontWeight: '600', color: C.text },
   locChange: { fontSize: 12, color: C.primary, fontWeight: '600' },
   gear: {
-    width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
+    width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
     backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line,
   },
   gearText: { fontSize: 20, color: C.text },
@@ -216,11 +234,11 @@ const s = themed(() => ({
   // wide screens: sidebar + main area
   wideRow: { flex: 1, flexDirection: 'row', width: '100%', maxWidth: 1400 },
   sidebar: {
-    width: 248, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16,
-    borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: C.line,
+    flexGrow: 1, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16,
   },
+  sidebarScroll: { width: 248, flexGrow: 0, flexShrink: 0, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: C.line },
   wideMain: { flex: 1 },
-  nav: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: R.lg, marginBottom: 2 },
+  nav: { paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: R.lg, marginBottom: 2 },
   navOn: { backgroundColor: C.primarySoft },
   navText: { fontSize: 15, fontWeight: '600', color: C.text },
   navTextOn: { color: C.primary },

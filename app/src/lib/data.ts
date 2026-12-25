@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { AppState, Platform } from 'react-native';
 
+import { createLoader, LoadError } from './loader';
 import type { Market, PlacesFile } from './places';
 import type { Price } from './format';
 
@@ -95,62 +96,77 @@ export type MedicineFile = {
 
 export type { Market, PlacesFile };
 
-const cache = new Map<string, Promise<unknown>>();
-
 // Files the home screen needs, kept on the device so the app still opens
 // (with the last prices) without a connection. Small files only.
 const OFFLINE = /^(places|markets|meta|forex|water|fares)\.json$|^(summary|fuel|lpg|power)\/|^da\/latest\.json$|^grocery\/|^gadgets\/index\.json$|^medicine\.json$/;
 const OFFLINE_MAX = 250_000;
 
-async function remember(path: string, body: string) {
-  if (OFFLINE.test(path) && body.length <= OFFLINE_MAX) {
-    await AsyncStorage.setItem(`presyo.cache.${path}`, body).catch(() => {});
-  }
+const loader = createLoader({
+  fetch: (path) => fetch(`${BASE}/${path}`),
+  keep: (path, size) => OFFLINE.test(path) && size <= OFFLINE_MAX,
+  read: (path) => AsyncStorage.getItem(`presyo.cache.${path}`),
+  write: (path, body) => AsyncStorage.setItem(`presyo.cache.${path}`, body),
+});
+export const load = loader.load;
+
+// An installed app can stay open for days. Coming back to it after an hour fetches the prices again.
+const MAX_AGE = 3_600_000;
+let round = 0;
+const screens = new Set<() => void>();
+
+export function refreshOnReturn(): () => void {
+  const sub = AppState.addEventListener('change', (state) => {
+    if (state !== 'active' || !loader.expire(MAX_AGE)) return;
+    round++;
+    screens.forEach((changed) => changed());
+  });
+  return () => sub.remove();
 }
 
-export function load<T>(path: string): Promise<T> {
-  let p = cache.get(path);
-  if (!p) {
-    p = fetch(`${BASE}/${path}`)
-      .then(async (r) => {
-        if (!r.ok) throw new Error(`${r.status} ${path}`);
-        const body = await r.text();
-        remember(path, body);
-        return JSON.parse(body);
-      })
-      .catch(async (e) => {
-        const saved = OFFLINE.test(path) ? await AsyncStorage.getItem(`presyo.cache.${path}`).catch(() => null) : null;
-        if (saved) return JSON.parse(saved);
-        throw e;
-      });
-    p.catch(() => cache.delete(path)); // let a later render retry
-    cache.set(path, p);
-  }
-  return p as Promise<T>;
-}
+/** Goes up each time the prices are fetched anew. */
+export const useRound = () => useSyncExternalStore(
+  (changed) => {
+    screens.add(changed);
+    return () => screens.delete(changed);
+  },
+  () => round,
+  () => round,
+);
 
-export type Loaded<T> = { data?: T; error?: string; loading: boolean };
+export type Loaded<T> = {
+  data?: T;
+  error?: string;
+  /** failed because the site has no such file, so trying again won't help */
+  missing?: boolean;
+  loading: boolean;
+  retry: () => void;
+};
 
 /** Fetch one JSON file; `null` path = nothing to load. */
 export function useJson<T>(path: string | null): Loaded<T> {
-  const [state, setState] = useState<Loaded<T> & { path: string | null }>({ loading: path != null, path });
+  const [state, setState] = useState<Omit<Loaded<T>, 'retry'> & { path: string | null }>({ loading: path != null, path });
+  const [tries, setTries] = useState(0);
+  const fetched = useRound();
+  const retry = useCallback(() => setTries((n) => n + 1), []);
   useEffect(() => {
     if (path == null) {
       setState({ loading: false, path });
       return;
     }
     let live = true;
-    setState({ loading: true, path });
+    // During a refresh the prices on screen stay, also when it fails.
+    const kept = (s: typeof state) => s.path === path && s.data !== undefined;
+    setState((s) => (kept(s) ? s : { loading: true, path }));
     load<T>(path).then(
       (data) => live && setState({ data, loading: false, path }),
-      (e: Error) => live && setState({ error: e.message, loading: false, path }),
+      (e: Error) => live && setState((s) => (kept(s) ? s : { error: e.message, missing: e instanceof LoadError && e.missing, loading: false, path })),
     );
     return () => {
       live = false;
     };
-  }, [path]);
+  }, [path, tries, fetched]);
   // Until the effect catches up with a new path, report it as loading
   // (otherwise callers flash "no results" for one render).
-  if (state.path !== path) return { loading: path != null };
-  return state;
+  if (state.path !== path) return { loading: path != null, retry };
+  return { ...state, retry };
 }

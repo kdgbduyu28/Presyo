@@ -92,6 +92,15 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: ./scripts/release.sh
 
+      # Optional (docs/push-alerts.md). Never fails the update: the prices are already live.
+      - name: Send price alerts
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          PUSH_RUN_SECRET: ${{ secrets.PUSH_RUN_SECRET }}
+        run: node app/scripts/send-alerts.mjs
+
       - name: Build only (no Cloudflare token yet)
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: |

@@ -7,7 +7,7 @@ import { fold } from '../lib/places';
 import { peso, periodLabel } from '../lib/format';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
-import { Card, Loading, Notice, SectionTitle } from './bits';
+import { Card, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 
 type SrpFile = {
   effective: string;
@@ -17,7 +17,8 @@ type SrpFile = {
 
 /** DTI suggested retail prices: what groceries and supermarkets should charge. */
 export function GroceryView() {
-  const { data, loading, error } = useJson<SrpFile>('grocery/srp.json');
+  const file = useJson<SrpFile>('grocery/srp.json');
+  const { data, loading } = file;
   const [q, setQ] = useState('');
   const input = useRef<TextInput>(null);
   useSlashToFocus(input);
@@ -34,7 +35,7 @@ export function GroceryView() {
   }, [data, q]);
 
   if (loading) return <Loading />;
-  if (error || !data) return <Notice tone="warn">{t("Couldn't load grocery prices ({error}).", { error: error ?? '' })}</Notice>;
+  if (!data) return <LoadFailed files={[file]} />;
   return (
     <View>
       <Notice>
@@ -50,6 +51,12 @@ export function GroceryView() {
         autoCorrect={false}
         accessibilityLabel={t('Search grocery items')}
       />
+      <View aria-live="polite">
+        {fold(q).length >= 2 && sections.length ? (
+          <Text style={s.found}>{t('{n} found', { n: sections.reduce((n, sec) => n + sec.items.length, 0) })}</Text>
+        ) : null}
+        {!sections.length ? <Notice>{t('No item matches “{q}”.', { q })}</Notice> : null}
+      </View>
       {sections.map((sec) => (
         <View key={sec.name}>
           <SectionTitle>{sec.name}</SectionTitle>
@@ -66,7 +73,6 @@ export function GroceryView() {
           </Card>
         </View>
       ))}
-      {!sections.length ? <Notice>{t('No item matches “{q}”.', { q })}</Notice> : null}
       <Text style={s.source}>{t('DTI Basic Necessities and Prime Commodities SRP bulletin.')}</Text>
     </View>
   );
@@ -74,9 +80,10 @@ export function GroceryView() {
 
 const s = themed(() => ({
   search: {
-    marginHorizontal: 16, marginBottom: 8, borderWidth: 1, borderColor: C.line, borderRadius: R.lg,
-    paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: C.text, backgroundColor: C.card,
+    marginHorizontal: 16, marginBottom: 8, borderWidth: 1, borderColor: C.faint, borderRadius: R.lg,
+    paddingHorizontal: 14, minHeight: 44, fontSize: 15, color: C.text, backgroundColor: C.card,
   },
+  found: { fontSize: 13, color: C.muted, marginHorizontal: 16, marginBottom: 8 },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line,

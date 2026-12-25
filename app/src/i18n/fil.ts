@@ -14,7 +14,9 @@ export const fil: Record<string, string> = {
   'Where do you buy?': 'Saan ka namimili?',
   'Presyo shows the latest government-monitored prices of rice, fuel, meat, vegetables, seafood, groceries, LPG, electricity, water and fares for your area, plus exchange rates, medicine reference prices and gadget prices across stores.':
     'Ipinapakita ng Presyo ang pinakabagong presyong binabantayan ng gobyerno para sa bigas, gasolina, karne, gulay, isda, grocery, LPG, kuryente, tubig at pamasahe sa lugar mo, pati palitan ng pera, reference price ng gamot at presyo ng gadget sa iba\'t ibang tindahan.',
-  "Couldn't load data: {error}": 'Hindi ma-load ang data: {error}',
+  'Couldn’t load the latest data. Check your connection and try again.':
+    'Hindi ma-load ang pinakabagong data. Tingnan ang koneksyon mo at subukan ulit.',
+  'Location permission was not granted.': 'Hindi pinayagan ang paggamit ng lokasyon.',
   'Data from DA Bantay Presyo, PSA OpenSTAT, DOE (pump prices, LPG, price notices, electricity), DTI (SRP), Meralco, MWSS, LTFRB, BSP (exchange rates), DOH (medicine) and store websites (gadgets)':
     'Data mula sa DA Bantay Presyo, PSA OpenSTAT, DOE (presyo sa pump, LPG, abiso sa presyo, kuryente), DTI (SRP), Meralco, MWSS, LTFRB, BSP (palitan ng pera), DOH (gamot) at mga website ng tindahan (gadget)',
   'updated {date}': 'na-update noong {date}',
@@ -92,7 +94,7 @@ export const fil: Record<string, string> = {
   'all items · {n} markets': 'lahat ng item · {n} palengke',
   'in {city}': 'sa {city}',
   '{km} km away': '{km} km ang layo',
-  "Couldn't load prices ({error}).": 'Hindi ma-load ang presyo ({error}).',
+  'That item has no recent price in this area.': 'Walang bagong presyo ang item na iyon sa lugar na ito.',
   'Prevailing price across NCR wet markets · DA Bantay Presyo': 'Karaniwang presyo sa mga palengke ng NCR · DA Bantay Presyo',
   'DA Bantay Presyo daily monitoring': 'araw-araw na monitoring ng DA Bantay Presyo',
   'DA tracks fewer items per market. Try “Metro Manila average” for the full list.':
@@ -146,7 +148,6 @@ export const fil: Record<string, string> = {
 
   // Fuel and LPG
   'No DOE fuel monitoring near you yet.': 'Wala pang monitoring ng DOE sa gasolina malapit sa iyo.',
-  "Couldn't load fuel prices ({error}).": 'Hindi ma-load ang presyo ng gasolina ({error}).',
   "DOE doesn't monitor pump prices in {place}. Showing {area}, the nearest monitored area ({km} km away).":
     'Hindi binabantayan ng DOE ang presyo sa pump sa {place}. Ipinapakita ang {area}, ang pinakamalapit na binabantayan ({km} km ang layo).',
   "The latest DOE report for this area is for {dates}. Newer weeks weren't readable (scanned PDFs), so these may be out of date.":
@@ -160,12 +161,17 @@ export const fil: Record<string, string> = {
   '{range} across stations': '{range} sa iba-ibang gasolinahan',
   'DOE weekly retail pump price monitoring. Prices change every Tuesday.':
     'Lingguhang monitoring ng DOE sa presyo sa pump. Nagbabago ang presyo tuwing Martes.',
-  'Common price in {area} · vs previous week': 'Karaniwang presyo sa {area} · kumpara sa nakaraang linggo',
+  'Common price in {area}': 'Karaniwang presyo sa {area}',
+  'Middle of the brand prices in {area}': 'Gitna ng presyo ng mga brand sa {area}',
+  'vs previous week': 'kumpara sa nakaraang linggo',
+  'vs week of {dates}': 'kumpara sa linggo ng {dates}',
+  'Ranges are the lowest and highest pump price DOE saw at that brand’s stations in the area.':
+    'Ang saklaw ay ang pinakamababa at pinakamataas na presyong nakita ng DOE sa mga istasyon ng brand sa lugar.',
   'By brand · lowest to highest': 'Bawat brand · mula pinakamura hanggang pinakamahal',
   'Cooking gas (LPG)': 'Gas sa pagluluto (LPG)',
   '{range} by brand': '{range} depende sa brand',
   'DOE monthly monitoring, {month}': 'buwanang monitoring ng DOE, {month}',
-  "Metro Manila, 2026 (middle of DOE's price range)": 'Metro Manila, 2026 (gitna ng price range ng DOE)',
+  "Metro Manila (middle of DOE's price range)": 'Metro Manila (gitna ng price range ng DOE)',
   'Trip cost': 'Gastos sa biyahe',
   'Distance (km)': 'Layo (km)',
   'Mileage (km/L)': 'Mileage (km/L)',
@@ -191,7 +197,6 @@ export const fil: Record<string, string> = {
     'Singil sa kuryente ng DOE bawat distribution utility (pambahay). I-tap ang utility para gawin itong iyo.',
 
   // Water
-  "Water rates aren't available right now.": 'Hindi available ang singil sa tubig ngayon.',
   "Presyo covers Metro Manila's two water concessionaires (and the Rizal and Cavite towns they serve). Elsewhere, your local water district sets its own rates; these are shown for reference.":
     'Sakop ng Presyo ang dalawang water concessionaire ng Metro Manila (at ang mga bayan sa Rizal at Cavite na sineserbisyuhan nila). Sa ibang lugar, ang local water district ang nagtatakda ng singil; pang-reference lang ang mga ito.',
   'Both concessionaires serve parts of {place}. Your bill says which one is yours.':
@@ -211,7 +216,6 @@ export const fil: Record<string, string> = {
     'Mas mababa ang singil sa mga benepisyaryo ng 4Ps at iba pang kuwalipikadong bahay na gumagamit ng hanggang 20 cu.m bawat buwan, at exempted sila sa FCDA. Magtanong sa {company} tungkol sa lifeline program nito.',
 
   // Fares
-  "Fares aren't available right now.": 'Hindi available ang pamasahe ngayon.',
   'Your trip': 'Biyahe mo',
   Distance: 'Layo',
   'Trip distance in kilometers': 'Layo ng biyahe sa kilometro',
@@ -250,7 +254,6 @@ export const fil: Record<string, string> = {
     'BSP Reference Exchange Rate Bulletin: palitan noong nakaraang trading day (ang USD ay weighted average ng peso–dollar market). Ang pagbabago ay kumpara sa trading day bago nito.',
 
   // Grocery SRP
-  "Couldn't load grocery prices ({error}).": 'Hindi ma-load ang presyo ng grocery ({error}).',
   "DTI's suggested retail prices (SRP) for basic goods, nationwide, effective {date} {year}. Stores shouldn't charge more. Report overpricing to the DTI hotline 1-384.":
     'Suggested retail price (SRP) ng DTI para sa mga pangunahing bilihin sa buong bansa, mula {date} {year}. Hindi dapat lumampas dito ang tindahan. I-report ang overpricing sa DTI hotline 1-384.',
   'Search: sardinas, kape, pandesal, sabon…': 'Hanapin: sardinas, kape, pandesal, sabon…',
@@ -286,6 +289,8 @@ export const fil: Record<string, string> = {
   'Legal max': 'Legal max',
 
   // Gadgets
+  'That gadget is no longer listed by the stores Presyo checks.':
+    'Wala na ang gadget na iyon sa mga tindahang tinitingnan ng Presyo.',
   "Gadget prices aren't available right now.": 'Hindi available ang presyo ng gadget ngayon.',
   '{pct} at {store}': '{pct} sa {store}',
   'Lowest in 30 days': 'Pinakamura sa loob ng 30 araw',
@@ -351,17 +356,47 @@ export const fil: Record<string, string> = {
   'Target price in pesos': 'Target na presyo sa piso',
   'Set alert': 'I-set ang abiso',
   Cancel: 'Kanselahin',
+  'Type a price above zero, like 45 or 1,299.50.': 'Mag-type ng presyong higit sa zero, tulad ng 45 o 1,299.50.',
+  'This alert follows the area average of {item}, now {price}.':
+    'Sinusundan ng abisong ito ang average sa lugar para sa {item}, ngayon {price}.',
   'Now {price}': 'Ngayon {price}',
+  'or less. You’ll get a notification when it drops there.': 'o mas mura. May matatanggap kang notification kapag bumaba na roon.',
+
+  // Price alert notifications
+  'Price alert notifications': 'Notification ng abiso sa presyo',
+  'On iPhone and iPad, notifications only work once Presyo is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there. Set your alerts again there, since it keeps its own list.':
+    'Sa iPhone at iPad, gumagana lang ang notification kapag nasa Home Screen mo ang Presyo: i-tap ang Share, saka “Add to Home Screen”, at doon ito buksan. I-set ulit doon ang mga abiso mo dahil may sarili itong listahan.',
+  'Notifications are blocked for Presyo. Allow them in your browser’s site settings, then reopen this page.':
+    'Naka-block ang notification ng Presyo. Payagan ito sa site settings ng browser mo, saka buksan ulit ang page na ito.',
+  'On. You’ll get one notification when an item reaches your target, and another only if it goes above it and drops again.':
+    'Naka-on. Isang notification ang matatanggap mo kapag naabot ng item ang target mo, at mauulit lang kung tumaas muna ito at bumaba ulit.',
+  'Get a notification when an item reaches your target, even with Presyo closed.':
+    'Makatanggap ng notification kapag naabot ng item ang target mo, kahit nakasara ang Presyo.',
+  'What our server keeps while this is on: this browser’s push address, your alert items and targets, the province or city whose prices you follow, your local/imported choice and language. No name, email or exact location. Turning it off deletes all of it.':
+    'Ang itinatago ng server namin habang naka-on ito: push address ng browser na ito, mga item at target ng abiso mo, ang probinsya o lungsod na sinusundan mo ang presyo, ang pili mong lokal/imported at wika. Walang pangalan, email o eksaktong lokasyon. Buburahin lahat ng ito kapag in-off mo.',
+  'Notifications cover your {n} newest alerts.': 'Sakop ng notification ang {n} pinakabagong abiso mo.',
+  'That didn’t work. Check your connection and try again.': 'Hindi gumana. Tingnan ang koneksyon mo at subukan ulit.',
+  'Turn off and delete': 'I-off at burahin',
+  'Turn on notifications': 'I-on ang notification',
+  'Also notify me when Presyo is closed': 'Abisuhan din ako kahit nakasara ang Presyo',
+  '{item} is now {price}': '{price} na ang {item}',
+  'At or below your {target} target.': 'Pasok sa target mong {target}.',
+  'and {n} more': 'at {n} pa',
+  '{n} items reached your target price': '{n} item ang umabot sa target na presyo mo',
+  'Price notifications are on': 'Naka-on na ang notification ng presyo',
+  "We'll tell you here when an item reaches your target price.": 'Dito ka namin sasabihan kapag naabot ng item ang target na presyo mo.',
 
   // Location picker
   'Use my location': 'Gamitin ang lokasyon ko',
   'You can search for your city instead.': 'Puwede mong hanapin na lang ang lungsod mo.',
   'Use {place}': 'Gamitin ang {place}',
+  'No city or town matches “{q}”.': 'Walang lungsod o bayan na tugma sa “{q}”.',
   'or choose your city / town': 'o piliin ang lungsod / bayan mo',
   'e.g. Quezon City, Cebu, Tagum': 'hal. Quezon City, Cebu, Tagum',
   'Search city or town': 'Hanapin ang lungsod o bayan',
 
-  'You are here': 'Nandito ka',
+  'Map of {n} markets near you, with the prices listed on this page':
+    'Mapa ng {n} palengke malapit sa iyo; nakalista rin sa pahinang ito ang mga presyo',
   '* missing some items': '* kulang ang ilang item',
 
   // Compare
@@ -425,6 +460,8 @@ export const fil: Record<string, string> = {
   'Clear saved data': 'Burahin ang naka-save na data',
   'Removes your location, starred items, basket, settings and offline copy from this device. Nothing is stored anywhere else.':
     'Buburahin sa device na ito ang lokasyon, mga naka-star na item, basket, setting at offline na kopya. Wala kaming iniimbak sa ibang lugar.',
+  'Removes your location, starred items, basket, settings and offline copy from this device, and turns off notifications, which deletes your alerts from our server.':
+    'Buburahin sa device na ito ang lokasyon, mga naka-star na item, basket, setting at offline na kopya, at io-off ang notification, na magbubura sa mga abiso mo sa server namin.',
   Contact: 'Makipag-ugnayan',
   'Contact me': 'Kontakin ako',
   'Wrong price, missing item or an idea?': 'Maling presyo, kulang na item o may mungkahi?',
@@ -450,6 +487,32 @@ export const fil: Record<string, string> = {
   'DOH medicine prices': 'Presyo ng gamot ng DOH',
   'Water rates (checked)': 'Singil sa tubig (sinuri)',
   'Jeepney & bus fares (checked)': 'Pamasahe sa jeep at bus (sinuri)',
+
+  // Read out by screen readers
+  Loading: 'Naglo-load',
+  Sections: 'Mga seksyon',
+  'up {pct}': 'tumaas ng {pct}',
+  'down {pct}': 'bumaba ng {pct}',
+  Market: 'Palengke',
+  'Chart period': 'Saklaw ng tsart',
+  'last {n} days': 'huling {n} araw',
+  Currency: 'Pera',
+  Vehicle: 'Sasakyan',
+  Category: 'Kategorya',
+  Version: 'Bersyon',
+  'Water company': 'Kompanya ng tubig',
+  'Medicine list': 'Listahan ng gamot',
+  'Price chart, {from} to {to}.': 'Tsart ng presyo, {from} hanggang {to}.',
+  'Started at {price} on {date}.': 'Nagsimula sa {price} noong {date}.',
+  'Lowest {price} on {date}.': 'Pinakamababa {price} noong {date}.',
+  'Highest {price} on {date}.': 'Pinakamataas {price} noong {date}.',
+  'Latest {price} on {date}.': 'Pinakabago {price} noong {date}.',
+
+  // Charts
+  'No history yet.': 'Wala pang nakaraang presyo.',
+  'High {price}': 'Pinakamataas {price}',
+  'Low {price}': 'Pinakamababa {price}',
+  All: 'Lahat',
 
   // Error screen
   'Something went wrong': 'May nagkaproblema',

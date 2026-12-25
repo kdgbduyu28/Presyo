@@ -41,9 +41,9 @@ Planned work, roughly in priority order. Done items move to the changelog / git 
 - **More DTI bulletins**: school supplies, Noche Buena, construction materials (seasonal).
 
 ## Features
-- **Push price alerts**: alerts work on-device now (set a target on a gadget or food item; Today
-  shows a banner once it's met). Notifications while the app is closed need a small backend
-  (Supabase + Expo push / web push) — the first thing that would need an account.
+- **Push price alerts**: built 2026-12-24 for the web app, off until the owner does the setup in
+  `docs/push-alerts.md`. Opt-in Web Push, no account: Pages Functions + D1, checked after each deploy with
+  the same code as Today's banner (`src/lib/alerts.ts`). Next: the Android APK (needs FCM), fuel and LPG targets.
 - **Market map**: done 2026-11-02 for the Basket (Metro Manila): your list's total on a pin at each nearby DA
   market, cheapest in green, on OpenStreetMap tiles placed by hand (`src/lib/map.ts`, no map library).
   Item details show the same map for the item's "Within 8 km" markets. Overlapping labels are nudged apart

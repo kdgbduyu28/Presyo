@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useState } from 'react';
 
+import { t } from '../i18n';
+
 export type Spot = {
   lat: number;
   lng: number;
@@ -13,7 +15,7 @@ const KEY = 'presyo.spot.v1';
 
 export async function locate(): Promise<Spot> {
   const { status } = await Location.requestForegroundPermissionsAsync();
-  if (status !== 'granted') throw new Error('Location permission was not granted.');
+  if (status !== 'granted') throw new Error(t('Location permission was not granted.'));
   // A city-level fix is all we need, so prefer a quick cached position.
   const last = await Location.getLastKnownPositionAsync({ maxAge: 30 * 60_000, requiredAccuracy: 5000 });
   const pos = last ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
