@@ -101,7 +101,7 @@ export function basketTotals(
 }
 
 /** Basket cost from one area's averages (PSA, outside Metro Manila). */
-export function basketFromAverages(lines: BasketLine[], prices: Record<string, number>) {
+export function basketFromAverages(lines: BasketLine[], prices: Record<string, number | null>) {
   let total = 0;
   const missing: string[] = [];
   for (const l of lines) {

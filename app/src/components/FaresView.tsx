@@ -3,11 +3,11 @@ import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-nati
 
 import { fare, FaresFile } from '../lib/bills';
 import { useJson } from '../lib/data';
-import { peso, periodLabel } from '../lib/format';
+import { parseAmount, peso, periodLabel } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
-import { Card, Chips, Columns, Loading, Notice, SectionTitle } from './bits';
+import { Card, Chips, Columns, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 
 const MATRIX_KM = Array.from({ length: 20 }, (_, i) => i + 1);
 
@@ -19,13 +19,14 @@ export function FaresView({ wide }: { wide?: boolean }) {
   const [matrixMode, setMatrixMode] = useState('jeep');
   const setKm = (v: string) => {
     setKmText(v);
-    if (parseFloat(v) > 0) set({ fareKm: parseFloat(v) });
+    const n = parseAmount(v);
+    if (n) set({ fareKm: n });
   };
 
   if (file.loading) return <Loading />;
-  if (!file.data) return <Notice tone="warn">{t("Fares aren't available right now.")}</Notice>;
+  if (!file.data) return <LoadFailed files={[file]} />;
   const f = file.data;
-  const km = parseFloat(kmText);
+  const km = parseAmount(kmText);
   const opts = { rounding: f.rounding, discountPct: prefs.fareDiscount ? f.discount.pct : 0 };
   const mode = f.modes.find((m) => m.id === matrixMode) ?? f.modes[0];
 
@@ -48,8 +49,8 @@ export function FaresView({ wide }: { wide?: boolean }) {
       </Card>
       <Card>
         {f.modes.map((m) => {
-          const now = km > 0 ? fare(m, km, opts) : null;
-          const before = km > 0 && m.prev_base != null && m.prev_per_km != null
+          const now = km ? fare(m, km, opts) : null;
+          const before = km && m.prev_base != null && m.prev_per_km != null
             ? fare({ base: m.prev_base, base_km: m.base_km, per_km: m.prev_per_km }, km, opts) : null;
           return (
             <View key={m.id} style={s.row}>

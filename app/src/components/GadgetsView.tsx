@@ -10,7 +10,7 @@ import { t } from '../i18n';
 import { C, R, themed } from '../theme';
 import { AlertControl } from './AlertControl';
 import { StepChart } from './Chart';
-import { Card, Chips, Columns, Loading, Notice, SectionTitle } from './bits';
+import { Card, Chips, Columns, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 import { Sheet } from './Sheet';
 
 export const whole = (n: number) => peso(n).replace(/\.00$/, '');
@@ -32,6 +32,7 @@ export function GadgetsView({ wide, openItem, onOpened }: {
   const idx = useJson<GadgetIndex>('gadgets/index.json');
   const { prefs, set } = usePrefs();
   const [open, setOpen] = useState(false);
+  const [gone, setGone] = useState(false);
 
   useEffect(() => {
     if (!openItem || !idx.data) return;
@@ -41,10 +42,12 @@ export function GadgetsView({ wide, openItem, onOpened }: {
       set({ gadget: g.key, gadgetSpec: g.spec, gadgetCat: m.cat });
       if (!wide) setOpen(true);
     }
+    setGone(!m);
     onOpened?.();
   }, [openItem, onOpened, idx.data, set, wide]);
 
   if (idx.loading) return <Loading />;
+  if (idx.error) return <LoadFailed files={[idx]} />;
   if (!idx.data?.models.length) return <Notice tone="warn">{t("Gadget prices aren't available right now.")}</Notice>;
   const data = idx.data;
   const { models, stores, categories } = data;
@@ -92,6 +95,7 @@ export function GadgetsView({ wide, openItem, onOpened }: {
 
   const list = (
     <>
+      {gone ? <Notice tone="warn">{t('That gadget is no longer listed by the stores Presyo checks.')}</Notice> : null}
       <Chips options={categories.map((c) => ({ id: c.id, label: t(c.label) }))} value={cat}
         onChange={(id) => set({ gadgetCat: id })} />
       {deals.length ? (
@@ -153,7 +157,8 @@ export function GadgetDetail({ modelKey, index }: { modelKey: string; index: Gad
   }, [file.data]);
 
   if (file.loading) return <Loading />;
-  if (!file.data) return <Notice tone="warn">{t("Couldn't load prices ({error}).", { error: file.error ?? '' })}</Notice>;
+  if (!file.data) return <LoadFailed files={[file]} />;
+  if (!file.data.variants.length) return <Notice tone="warn">{t("Gadget prices aren't available right now.")}</Notice>;
   const { variants, end } = file.data;
   const variant = variants.find((v) => v.spec === prefs.gadgetSpec) ?? variants[0];
   const best = bestOffer(variant);

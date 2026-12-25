@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BasketView } from '../components/BasketView';
 import { CompareView } from '../components/CompareView';
-import { Chips, Loading, Notice } from '../components/bits';
+import { Chips, LoadFailed, Loading } from '../components/bits';
 import { FaresView } from '../components/FaresView';
 import { FoodView } from '../components/FoodView';
 import { ForexView } from '../components/ForexView';
@@ -20,7 +20,7 @@ import { TodayView } from '../components/TodayView';
 import { WaterView } from '../components/WaterView';
 import { alertScope } from '../lib/alerts';
 import { Market, Meta, PlacesFile, useJson } from '../lib/data';
-import { periodLabel } from '../lib/format';
+import { manilaDate, periodLabel } from '../lib/format';
 import { locate, Spot, useSpot } from '../lib/location';
 import { placeName } from '../lib/names';
 import { foodSource, nearestPlace } from '../lib/places';
@@ -44,10 +44,11 @@ export default function Home() {
   const wide = width >= WIDE;
   const { prefs, set } = usePrefs();
   const [spot, setSpot] = useSpot();
-  const tabs = TABS.filter((id) => id === 'today' || !prefs.hiddenTabs.includes(id));
-  const start = (tabs as readonly string[]).includes(prefs.startTab) ? (prefs.startTab as Tab) : 'today';
   // The static price pages link to /?tab=fuel and so on; a price notification adds &alert=<item>.
   const { tab: linked, alert } = useLocalSearchParams<{ tab?: string; alert?: string }>();
+  // A link to a tab hidden in Settings still opens it.
+  const tabs = TABS.filter((id) => id === 'today' || id === linked || !prefs.hiddenTabs.includes(id));
+  const start = (tabs as readonly string[]).includes(prefs.startTab) ? (prefs.startTab as Tab) : 'today';
   const [openItem, setOpenItem] = useState<string | null>(
     !alertOpened && (tabs as readonly string[]).includes(linked ?? '') ? alert ?? null : null);
   const itemOpened = useCallback(() => {
@@ -123,7 +124,7 @@ export default function Home() {
       )}
       <Text style={s.footer}>
         {t('Data from DA Bantay Presyo, PSA OpenSTAT, DOE (pump prices, LPG, price notices, electricity), DTI (SRP), Meralco, MWSS, LTFRB, BSP (exchange rates), DOH (medicine) and store websites (gadgets)')}
-        {meta.data ? ` · ${t('updated {date}', { date: periodLabel(meta.data.generated_at.slice(0, 10)) })}` : ''}.{' '}
+        {meta.data ? ` · ${t('updated {date}', { date: periodLabel(manilaDate(meta.data.generated_at)) })}` : ''}.{' '}
         {t('Presyo is not affiliated with the government.')}
       </Text>
     </ScrollView>
@@ -140,7 +141,7 @@ export default function Home() {
   );
 
   const body = !ready
-    ? (places.error ? <Notice tone="warn">{t("Couldn't load data: {error}", { error: places.error })}</Notice> : <Loading />)
+    ? (places.error || markets.error ? <LoadFailed files={[places, markets]} /> : <Loading />)
     : content ?? onboarding;
 
   const locationButton = here && places.data ? (

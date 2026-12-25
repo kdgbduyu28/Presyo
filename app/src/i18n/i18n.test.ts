@@ -17,7 +17,8 @@ const TRANSLATED = ['app/index.tsx', 'app/settings.tsx', 'components/TodayView.t
   'components/FuelView.tsx', 'components/PowerView.tsx', 'components/WaterView.tsx', 'components/FaresView.tsx',
   'components/ForexView.tsx', 'components/GroceryView.tsx', 'components/MedicineView.tsx',
   'components/GadgetsView.tsx', 'components/AlertControl.tsx',
-  'components/PushAlerts.tsx', 'push/message.ts'];
+  'components/PushAlerts.tsx', 'components/Chart.tsx', 'components/Sheet.tsx', 'app/_layout.tsx',
+  'lib/location.ts', 'push/message.ts'];
 
 /** Every t('...') key in the translated screens, ternary branches included. */
 function keysUsed(): string[] {

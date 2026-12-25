@@ -7,7 +7,7 @@ import { fold } from '../lib/places';
 import { peso, periodLabel } from '../lib/format';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
-import { Card, Loading, Notice, SectionTitle } from './bits';
+import { Card, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 
 type SrpFile = {
   effective: string;
@@ -17,7 +17,8 @@ type SrpFile = {
 
 /** DTI suggested retail prices: what groceries and supermarkets should charge. */
 export function GroceryView() {
-  const { data, loading, error } = useJson<SrpFile>('grocery/srp.json');
+  const file = useJson<SrpFile>('grocery/srp.json');
+  const { data, loading } = file;
   const [q, setQ] = useState('');
   const input = useRef<TextInput>(null);
   useSlashToFocus(input);
@@ -34,7 +35,7 @@ export function GroceryView() {
   }, [data, q]);
 
   if (loading) return <Loading />;
-  if (error || !data) return <Notice tone="warn">{t("Couldn't load grocery prices ({error}).", { error: error ?? '' })}</Notice>;
+  if (!data) return <LoadFailed files={[file]} />;
   return (
     <View>
       <Notice>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { peso } from '../lib/format';
+import { parseAmount, peso } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import { usePush } from '../lib/push';
 import { useWatch } from '../lib/watch';
@@ -13,18 +13,27 @@ import { PushOffer } from './PushAlerts';
  *  a banner once the price meets it (checked whenever the app opens). A push
  *  notification with the app closed is a separate opt-in (PushAlerts). Setting
  *  a target also stars the item. */
-export function AlertControl({ id, current, unit }: { id: string; current: number | null; unit?: string }) {
+export function AlertControl({ id, current, unit, follows }: {
+  id: string;
+  /** the price the alert watches, which can differ from the one on screen */
+  current: number | null;
+  unit?: string;
+  /** item whose area average the alert watches, when that isn't the price on screen */
+  follows?: string;
+}) {
   const { prefs, set } = usePrefs();
   const watch = useWatch();
   const push = usePush();
   const target = prefs.alerts[id];
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(false);
+  const [invalid, setInvalid] = useState(false);
   const per = unit ? ` ${unit}` : '';
 
   const save = () => {
-    const v = parseFloat(draft.replace(/[₱,\s]/g, ''));
-    if (!(v > 0)) return;
+    const v = parseAmount(draft);
+    setInvalid(v == null);
+    if (v == null) return;
     set((p) => ({ alerts: { ...p.alerts, [id]: v } }));
     if (!watch.has(id)) watch.toggle(id);
     setEditing(false);
@@ -38,6 +47,13 @@ export function AlertControl({ id, current, unit }: { id: string; current: numbe
     setEditing(false);
   };
 
+  const start = (text: string) => {
+    setDraft(text);
+    setInvalid(false);
+    setEditing(true);
+  };
+  const note = follows ? <Text style={s.hint}>{t('This alert follows the area average of {item}, now {price}.', { item: follows, price: current != null ? `${peso(current)}${per}` : '—' })}</Text> : null;
+
   if (target != null && !editing) {
     const met = current != null && current <= target;
     return (
@@ -49,20 +65,21 @@ export function AlertControl({ id, current, unit }: { id: string; current: numbe
               : t('or less. Shows on Today when it drops there.')}
         </Text>
         <View style={s.actions}>
-          <Pressable onPress={() => { setDraft(String(target)); setEditing(true); }} hitSlop={6} accessibilityRole="button">
+          <Pressable onPress={() => start(String(target))} hitSlop={6} accessibilityRole="button">
             <Text style={s.link}>{t('Change')}</Text>
           </Pressable>
           <Pressable onPress={remove} hitSlop={6} accessibilityRole="button">
             <Text style={s.link}>{t('Remove')}</Text>
           </Pressable>
         </View>
+        {note}
         <PushOffer />
       </View>
     );
   }
   if (!editing) {
     return (
-      <Pressable onPress={() => { setDraft(current ? String(Math.floor(current * 0.95)) : ''); setEditing(true); }}
+      <Pressable onPress={() => start(current ? String(current < 20 ? +(current * 0.95).toFixed(2) : Math.floor(current * 0.95)) : '')}
         style={s.add} accessibilityRole="button">
         <Text style={s.addText}>🔔 {t('Alert me when it drops')}</Text>
       </Pressable>
@@ -82,6 +99,8 @@ export function AlertControl({ id, current, unit }: { id: string; current: numbe
           <Text style={s.link}>{t('Cancel')}</Text>
         </Pressable>
       </View>
+      {invalid ? <Text style={s.error}>{t('Type a price above zero, like 45 or 1,299.50.')}</Text> : null}
+      {note}
       {current != null ? <Text style={s.hint}>{t('Now {price}', { price: `${peso(current)}${per}` })}</Text> : null}
     </View>
   );
@@ -104,4 +123,5 @@ const s = themed(() => ({
   save: { backgroundColor: C.primary, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 7 },
   saveText: { color: C.onPrimary, fontWeight: '700', fontSize: 13 },
   hint: { fontSize: 12, color: C.muted },
+  error: { fontSize: 13, color: C.up },
 }));

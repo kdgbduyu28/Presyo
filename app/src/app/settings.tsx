@@ -3,9 +3,10 @@ import { ReactNode, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LoadFailed } from '../components/bits';
 import { PushAlerts } from '../components/PushAlerts';
 import { Market, Meta, useJson } from '../lib/data';
-import { periodLabel } from '../lib/format';
+import { parseAmount, periodLabel } from '../lib/format';
 import { Prefs, usePrefs } from '../lib/prefs';
 import { usePush } from '../lib/push';
 import { t } from '../i18n';
@@ -142,6 +143,7 @@ export default function Settings() {
             <Chips value={String(prefs.basketKm)} options={[5, 10, 15, 20, 30].map((k) => [String(k), `${k} km`] as [string, string])}
               onChange={(k) => set({ basketKm: Number(k) })} />
             <Text style={s.sub}>{t('Favourite markets (Metro Manila)')}</Text>
+            {markets.error ? <LoadFailed files={[markets]} /> : null}
             {(markets.data ?? []).map((m) => (
               <Row key={m.id} label={m.name.split('/')[0]}>
                 <Switch value={prefs.favMarkets.includes(m.id)} onValueChange={() => toggle('favMarkets', m.id)}
@@ -263,8 +265,8 @@ function NumberField({ value, onChange }: { value: number; onChange: (n: number)
       value={text}
       onChangeText={(v) => {
         setText(v);
-        const n = parseFloat(v);
-        if (n > 0) onChange(n);
+        const n = parseAmount(v);
+        if (n) onChange(n);
       }}
       keyboardType="decimal-pad"
       style={s.input}

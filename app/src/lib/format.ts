@@ -15,7 +15,18 @@ export function peso(n: number): string {
 export function pesoPrice(p: Price): string {
   if (p == null) return '—';
   if (typeof p === 'number') return peso(p);
-  return `${peso(p[0])}–${p[1].toFixed(2)}`;
+  return pesoRange(p[0], p[1]);
+}
+
+/** "₱1,030.61–1,535.61" */
+export function pesoRange(lo: number, hi: number): string {
+  return `${peso(lo)}–${peso(hi).slice(1)}`;
+}
+
+/** A number typed by hand: "1,200", "₱49.50" or "5,5" (= 5.5). Null unless it is above zero. */
+export function parseAmount(text: string): number | null {
+  const n = parseFloat(text.replace(/[₱\s]/g, '').replace(/,(?=\d{3}(?!\d))/g, '').replace(',', '.'));
+  return n > 0 && Number.isFinite(n) ? n : null;
 }
 
 export const UNIT_LABEL: Record<string, string> = {
@@ -26,6 +37,13 @@ export const UNIT_LABEL: Record<string, string> = {
 export function scale(p: Price, k: number): Price {
   if (p == null) return null;
   return typeof p === 'number' ? p * k : [p[0] * k, p[1] * k];
+}
+
+export const TRAY = 30;
+
+/** Settings → Eggs: does this item (its English name) show per tray instead of per piece? */
+export function soldInTrays(item: string, unit: string, eggs: 'pc' | 'tray'): boolean {
+  return eggs === 'tray' && unit === 'pc' && /\beggs?\b/i.test(item);
 }
 
 /** Latest non-null value and the one before it. */
@@ -69,6 +87,17 @@ export function rangeLabel(start: string, end: string): string {
   const [, sm] = start.split('-').map(Number);
   const [, em, ed] = end.split('-').map(Number);
   return sm === em ? `${periodLabel(start)}–${ed}` : `${periodLabel(start)} – ${periodLabel(end)}`;
+}
+
+/** Both ends of a chart's time axis; the years are added when they differ. */
+export function axisLabels(start: string, end: string): [string, string] {
+  const label = (p: string) => (start.slice(0, 4) === end.slice(0, 4) || p.length < 10 ? periodLabel(p) : `${periodLabel(p)}, ${p.slice(0, 4)}`);
+  return [label(start), label(end)];
+}
+
+/** The date in the Philippines at a moment given in UTC ("2026-12-24T17:00:00Z" -> "2026-12-25"). */
+export function manilaDate(utc: string): string {
+  return new Date(Date.parse(utc) + 8 * 3_600_000).toISOString().slice(0, 10);
 }
 
 export function daysAgo(iso: string, now = new Date()): number {

@@ -5,7 +5,7 @@ import { MedicineFile, MedicineItem, useJson } from '../lib/data';
 import { peso, periodLabel } from '../lib/format';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
-import { Card, Chips, Loading, Notice, SectionTitle } from './bits';
+import { Card, Chips, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 
 // Medicines people buy most at the botika; the list starts with these.
 const COMMON = ['paracetamol', 'ibuprofen', 'mefenamic acid', 'amoxicillin', 'co-amoxiclav', 'cefalexin', 'azithromycin',
@@ -17,7 +17,8 @@ const MAX = 80;
 
 /** DOH Drug Price Reference Index + legal maximum retail prices, searchable. */
 export function MedicineView() {
-  const { data, loading, error } = useJson<MedicineFile>('medicine.json');
+  const file = useJson<MedicineFile>('medicine.json');
+  const { data, loading } = file;
   const [q, setQ] = useState('');
   const [mode, setMode] = useState<'common' | 'mrp' | 'all'>('common');
 
@@ -45,7 +46,8 @@ export function MedicineView() {
   }, [data, q, mode]);
 
   if (loading) return <Loading />;
-  if (!data?.items.length) return <Notice tone="warn">{t("Medicine prices aren't available right now")}{error ? ` (${error})` : ''}.</Notice>;
+  if (file.error) return <LoadFailed files={[file]} />;
+  if (!data?.items.length) return <Notice tone="warn">{t("Medicine prices aren't available right now")}.</Notice>;
 
   return (
     <View>

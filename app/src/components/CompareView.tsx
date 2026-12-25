@@ -15,7 +15,7 @@ import { usePrefs, withRecent } from '../lib/prefs';
 import { BASKET_KEY, useStored } from '../lib/stored';
 import { C, tabLabel, themed } from '../theme';
 import { STARTER } from './BasketView';
-import { Card, Loading, Notice, SectionTitle } from './bits';
+import { Card, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 import { useLpg } from './FuelExtras';
 import { LocationPicker } from './LocationPicker';
 import { MERALCO_REGIONS, PowerFile } from './PowerView';
@@ -115,7 +115,7 @@ function Comparison({ a, b, places, onChange }: { a: Side; b: Side; places: Plac
 
   const fuelKeys = [...new Set([...(A.fuel?.rows ?? []), ...(B.fuel?.rows ?? [])].map((r) => r.key))];
   const asOf = (side: typeof A) => {
-    const p = side.summary.data?.items[0]?.period;
+    const p = side.summary.data?.items.map((it) => it.period).sort().at(-1);
     return p ? `${side.source?.kind === 'da' ? 'DA' : 'PSA'} · ${periodLabel(p)}` : '';
   };
 
@@ -153,7 +153,8 @@ function Comparison({ a, b, places, onChange }: { a: Side; b: Side; places: Plac
             {fuelKeys.map((k) => {
               const ra = A.fuel?.rows.find((r) => r.key === k);
               const rb = B.fuel?.rows.find((r) => r.key === k);
-              return <Line key={k} title={(ra ?? rb)!.label} unit="L" a={ra?.price ?? null} b={rb?.price ?? null} />;
+              return <Line key={k} title={(ra ?? rb)!.label} unit="L" a={ra?.price ?? null} b={rb?.price ?? null}
+                sub={[A.fuel?.asOf && `${A.name} ${A.fuel.asOf}`, B.fuel?.asOf && `${B.name} ${B.fuel.asOf}`].filter(Boolean).join(' · ') || undefined} />;
             })}
             {A.lpg || B.lpg ? (
               <Line title={t('LPG, 11 kg tank')} unit="tank" a={A.lpg?.summary.main ?? null} b={B.lpg?.summary.main ?? null} />
@@ -186,6 +187,7 @@ function Comparison({ a, b, places, onChange }: { a: Side; b: Side; places: Plac
           {A.scope && A.scope === B.scope ? (
             <Notice>{t('Both places use the same food averages, so only fuel and LPG can differ.')}</Notice>
           ) : null}
+          {[A.summary, B.summary].some((f) => f.error && !f.missing) ? <LoadFailed files={[A.summary, B.summary]} /> : null}
           {GROUPS.map((g) => {
             const rows = food.filter((r) => r.cat === g);
             if (!rows.length) return null;

@@ -7,7 +7,7 @@ import { Place } from '../lib/places';
 import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, themed } from '../theme';
-import { Card, Chips, Delta, Loading, Notice, SectionTitle } from './bits';
+import { Card, Chips, Delta, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${peso(Math.abs(n))}`;
 
@@ -17,7 +17,7 @@ export function WaterView({ place }: { place: Place }) {
   const { prefs, set } = usePrefs();
 
   if (file.loading) return <Loading />;
-  if (!file.data) return <Notice tone="warn">{t("Water rates aren't available right now.")}</Notice>;
+  if (!file.data) return <LoadFailed files={[file]} />;
   const all = file.data.concessionaires;
   const here = waterProviders(file.data, place.code);
   const options = here.length ? here : all;

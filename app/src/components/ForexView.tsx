@@ -3,12 +3,12 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { fxPer } from '../lib/bills';
 import { useJson } from '../lib/data';
-import { lastTwo, peso, periodLabel } from '../lib/format';
+import { lastTwo, parseAmount, peso, periodLabel } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
 import { Chart } from './Chart';
-import { Card, Chips, Columns, Delta, Loading, Notice, SectionTitle } from './bits';
+import { Card, Chips, Columns, Delta, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 
 type Currency = { code: string; name: string; s: (number | null)[] };
 type ForexFile = {
@@ -37,6 +37,7 @@ export function ForexView({ wide }: { wide?: boolean }) {
   }, [fx.data]);
 
   if (fx.loading) return <Loading />;
+  if (fx.error) return <LoadFailed files={[fx]} />;
   if (!fx.data?.currencies.length) return <Notice tone="warn">{t("Exchange rates aren't available right now.")}</Notice>;
   const { periods, currencies, bsp } = fx.data;
 
@@ -44,12 +45,12 @@ export function ForexView({ wide }: { wide?: boolean }) {
   const cur = currencies.find((c) => c.code === code)!;
   const { last, prev, lastIdx } = latest[code];
   const per = last ? fxPer(last) : 1;
-  const amt = parseFloat(amount.replace(/,/g, ''));
-  const converted = last && amt > 0 ? (toPeso ? amt * last : amt / last) : null;
+  const amt = parseAmount(amount);
+  const converted = last && amt ? (toPeso ? amt * last : amt / last) : null;
 
   const converter = (
     <>
-      <SectionTitle>{t('Convert · BSP rate {date}', { date: periodLabel(periods[lastIdx]) })}</SectionTitle>
+      <SectionTitle>{t('Convert · BSP rate {date}', { date: lastIdx < 0 ? '—' : periodLabel(periods[lastIdx]) })}</SectionTitle>
       <Card style={{ padding: 16 }}>
         <View style={s.convRow}>
           <TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" style={s.input}

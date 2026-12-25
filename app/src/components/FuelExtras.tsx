@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AdjustFile, AdjustWeek, LpgFile, LpgMonthly, useJson } from '../lib/data';
-import { peso, pesoPrice, periodLabel, rangeLabel, value } from '../lib/format';
+import { parseAmount, peso, pesoPrice, pesoRange, periodLabel, rangeLabel, value } from '../lib/format';
 import type { Spot } from '../lib/location';
 import { placeName } from '../lib/names';
 import { lpgArea, NCR, Place, PlacesFile } from '../lib/places';
@@ -98,7 +98,7 @@ export function LpgSection({ place, spot, places }: { place: Place; spot: Spot; 
         <PriceRow
           title={t('LPG, 11 kg tank')}
           subtitle={[
-            summary.lo != null && summary.hi != null && summary.lo !== summary.hi ? t('{range} by brand', { range: `${peso(summary.lo)}–${summary.hi.toFixed(2)}` }) : null,
+            summary.lo != null && summary.hi != null && summary.lo !== summary.hi ? t('{range} by brand', { range: pesoRange(summary.lo, summary.hi) }) : null,
             area.km > 0 ? `${name}, ${t('{km} km away', { km: area.km.toFixed(0) })}` : null,
           ].filter(Boolean).join(' · ') || undefined}
           price={summary.main}
@@ -119,7 +119,7 @@ export function LpgSection({ place, spot, places }: { place: Place; spot: Spot; 
         ))}
         {monthly.data ? (
           <View style={{ marginTop: 20 }}>
-            <Text style={s.h3}>{t("Metro Manila, 2026 (middle of DOE's price range)")}</Text>
+            <Text style={s.h3}>{t("Metro Manila (middle of DOE's price range)")}</Text>
             <Chart periods={monthly.data.periods} values={monthly.data.s.map((r) => (r[0] + r[1]) / 2)} />
           </View>
         ) : null}
@@ -134,9 +134,9 @@ export function TripCost({ pricePerLiter }: { pricePerLiter: number }) {
   const { prefs } = usePrefs();
   const [km, setKm] = useState('20');
   const [kmpl, setKmpl] = useState(String(prefs.kmpl)); // Settings → Fuel → mileage
-  const d = parseFloat(km);
-  const e = parseFloat(kmpl);
-  const cost = d > 0 && e > 0 ? (d / e) * pricePerLiter : null;
+  const d = parseAmount(km);
+  const e = parseAmount(kmpl);
+  const cost = d && e ? (d / e) * pricePerLiter : null;
   return (
     <View style={s.trip}>
       <Text style={s.h3}>{t('Trip cost')}</Text>

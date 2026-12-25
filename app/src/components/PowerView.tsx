@@ -3,13 +3,13 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { BillPoint, meralcoBill } from '../lib/bills';
 import { useJson } from '../lib/data';
-import { lastTwo, peso, periodLabel } from '../lib/format';
+import { lastTwo, parseAmount, peso, periodLabel } from '../lib/format';
 import { NCR, Place, PlacesFile } from '../lib/places';
 import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
 import { Chart } from './Chart';
-import { Card, Delta, Loading, Notice, SectionTitle } from './bits';
+import { Card, Delta, LoadFailed, Loading, Notice, SectionTitle } from './bits';
 
 type Utility = { id: string; name?: string; type?: string; s: (number | null)[] };
 export type PowerFile = { periods: string[]; utilities: Utility[] };
@@ -30,7 +30,8 @@ export function PowerView({ place, places }: { place: Place; places: PlacesFile 
   const [kwh, setKwhText] = useState(String(prefs.kwh));
   const setKwh = (v: string) => {
     setKwhText(v);
-    if (parseFloat(v) > 0) set({ kwh: parseFloat(v) }); // remembered in Settings
+    const n = parseAmount(v);
+    if (n) set({ kwh: n }); // remembered in Settings
   };
 
   const file = useMemo(() => {
@@ -40,6 +41,7 @@ export function PowerView({ place, places }: { place: Place; places: PlacesFile 
   }, [own.data, ncr.data]);
 
   if (own.loading) return <Loading />;
+  if (own.error) return <LoadFailed files={[own]} missing={t('No electricity rates for this region yet.')} />;
   if (!file?.utilities.length) return <Notice tone="warn">{t('No electricity rates for this region yet.')}</Notice>;
 
   const latest = (u: Utility) => lastTwo(u.s);
@@ -51,11 +53,11 @@ export function PowerView({ place, places }: { place: Place; places: PlacesFile 
   const chosen = ranked.find((x) => x.u.id === chosenId);
   const pick = (id: string) => set((p) => ({ utility: { ...p.utility, [place.region]: id } }));
   const region = places.names[place.region] ?? '';
-  const k = parseFloat(kwh);
+  const k = parseAmount(kwh);
   // Meralco publishes the full bill at typical kWh levels each month: use it
   // instead of kWh × average rate (the rate per kWh steps up at 200/300/400 kWh).
   const mer = chosen?.u.id === 'MERALCO' ? meralco.data?.months.at(-1) : undefined;
-  const merBill = mer && k > 0 ? meralcoBill(mer.regular, k) : null;
+  const merBill = mer && k ? meralcoBill(mer.regular, k) : null;
 
   return (
     <View>
@@ -75,7 +77,7 @@ export function PowerView({ place, places }: { place: Place; places: PlacesFile 
               <TextInput value={kwh} onChangeText={setKwh} keyboardType="number-pad" style={s.input}
                 accessibilityLabel={t('Monthly use in kWh')} selectTextOnFocus />
               <Text style={s.billLabel}>kWh  ≈</Text>
-              <Text style={s.billValue}>{merBill != null ? peso(merBill) : k > 0 ? peso(k * (chosen.last as number)) : '—'}</Text>
+              <Text style={s.billValue}>{merBill != null ? peso(merBill) : k ? peso(k * (chosen.last as number)) : '—'}</Text>
             </View>
             <Text style={s.caption}>
               {merBill != null && mer

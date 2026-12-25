@@ -14,7 +14,9 @@ export const fil: Record<string, string> = {
   'Where do you buy?': 'Saan ka namimili?',
   'Presyo shows the latest government-monitored prices of rice, fuel, meat, vegetables, seafood, groceries, LPG, electricity, water and fares for your area, plus exchange rates, medicine reference prices and gadget prices across stores.':
     'Ipinapakita ng Presyo ang pinakabagong presyong binabantayan ng gobyerno para sa bigas, gasolina, karne, gulay, isda, grocery, LPG, kuryente, tubig at pamasahe sa lugar mo, pati palitan ng pera, reference price ng gamot at presyo ng gadget sa iba\'t ibang tindahan.',
-  "Couldn't load data: {error}": 'Hindi ma-load ang data: {error}',
+  'Couldn’t load the latest data. Check your connection and try again.':
+    'Hindi ma-load ang pinakabagong data. Tingnan ang koneksyon mo at subukan ulit.',
+  'Location permission was not granted.': 'Hindi pinayagan ang paggamit ng lokasyon.',
   'Data from DA Bantay Presyo, PSA OpenSTAT, DOE (pump prices, LPG, price notices, electricity), DTI (SRP), Meralco, MWSS, LTFRB, BSP (exchange rates), DOH (medicine) and store websites (gadgets)':
     'Data mula sa DA Bantay Presyo, PSA OpenSTAT, DOE (presyo sa pump, LPG, abiso sa presyo, kuryente), DTI (SRP), Meralco, MWSS, LTFRB, BSP (palitan ng pera), DOH (gamot) at mga website ng tindahan (gadget)',
   'updated {date}': 'na-update noong {date}',
@@ -92,7 +94,7 @@ export const fil: Record<string, string> = {
   'all items · {n} markets': 'lahat ng item · {n} palengke',
   'in {city}': 'sa {city}',
   '{km} km away': '{km} km ang layo',
-  "Couldn't load prices ({error}).": 'Hindi ma-load ang presyo ({error}).',
+  'That item has no recent price in this area.': 'Walang bagong presyo ang item na iyon sa lugar na ito.',
   'Prevailing price across NCR wet markets · DA Bantay Presyo': 'Karaniwang presyo sa mga palengke ng NCR · DA Bantay Presyo',
   'DA Bantay Presyo daily monitoring': 'araw-araw na monitoring ng DA Bantay Presyo',
   'DA tracks fewer items per market. Try “Metro Manila average” for the full list.':
@@ -146,7 +148,6 @@ export const fil: Record<string, string> = {
 
   // Fuel and LPG
   'No DOE fuel monitoring near you yet.': 'Wala pang monitoring ng DOE sa gasolina malapit sa iyo.',
-  "Couldn't load fuel prices ({error}).": 'Hindi ma-load ang presyo ng gasolina ({error}).',
   "DOE doesn't monitor pump prices in {place}. Showing {area}, the nearest monitored area ({km} km away).":
     'Hindi binabantayan ng DOE ang presyo sa pump sa {place}. Ipinapakita ang {area}, ang pinakamalapit na binabantayan ({km} km ang layo).',
   "The latest DOE report for this area is for {dates}. Newer weeks weren't readable (scanned PDFs), so these may be out of date.":
@@ -160,12 +161,17 @@ export const fil: Record<string, string> = {
   '{range} across stations': '{range} sa iba-ibang gasolinahan',
   'DOE weekly retail pump price monitoring. Prices change every Tuesday.':
     'Lingguhang monitoring ng DOE sa presyo sa pump. Nagbabago ang presyo tuwing Martes.',
-  'Common price in {area} · vs previous week': 'Karaniwang presyo sa {area} · kumpara sa nakaraang linggo',
+  'Common price in {area}': 'Karaniwang presyo sa {area}',
+  'Middle of the brand prices in {area}': 'Gitna ng presyo ng mga brand sa {area}',
+  'vs previous week': 'kumpara sa nakaraang linggo',
+  'vs week of {dates}': 'kumpara sa linggo ng {dates}',
+  'Ranges are the lowest and highest pump price DOE saw at that brand’s stations in the area.':
+    'Ang saklaw ay ang pinakamababa at pinakamataas na presyong nakita ng DOE sa mga istasyon ng brand sa lugar.',
   'By brand · lowest to highest': 'Bawat brand · mula pinakamura hanggang pinakamahal',
   'Cooking gas (LPG)': 'Gas sa pagluluto (LPG)',
   '{range} by brand': '{range} depende sa brand',
   'DOE monthly monitoring, {month}': 'buwanang monitoring ng DOE, {month}',
-  "Metro Manila, 2026 (middle of DOE's price range)": 'Metro Manila, 2026 (gitna ng price range ng DOE)',
+  "Metro Manila (middle of DOE's price range)": 'Metro Manila (gitna ng price range ng DOE)',
   'Trip cost': 'Gastos sa biyahe',
   'Distance (km)': 'Layo (km)',
   'Mileage (km/L)': 'Mileage (km/L)',
@@ -191,7 +197,6 @@ export const fil: Record<string, string> = {
     'Singil sa kuryente ng DOE bawat distribution utility (pambahay). I-tap ang utility para gawin itong iyo.',
 
   // Water
-  "Water rates aren't available right now.": 'Hindi available ang singil sa tubig ngayon.',
   "Presyo covers Metro Manila's two water concessionaires (and the Rizal and Cavite towns they serve). Elsewhere, your local water district sets its own rates; these are shown for reference.":
     'Sakop ng Presyo ang dalawang water concessionaire ng Metro Manila (at ang mga bayan sa Rizal at Cavite na sineserbisyuhan nila). Sa ibang lugar, ang local water district ang nagtatakda ng singil; pang-reference lang ang mga ito.',
   'Both concessionaires serve parts of {place}. Your bill says which one is yours.':
@@ -211,7 +216,6 @@ export const fil: Record<string, string> = {
     'Mas mababa ang singil sa mga benepisyaryo ng 4Ps at iba pang kuwalipikadong bahay na gumagamit ng hanggang 20 cu.m bawat buwan, at exempted sila sa FCDA. Magtanong sa {company} tungkol sa lifeline program nito.',
 
   // Fares
-  "Fares aren't available right now.": 'Hindi available ang pamasahe ngayon.',
   'Your trip': 'Biyahe mo',
   Distance: 'Layo',
   'Trip distance in kilometers': 'Layo ng biyahe sa kilometro',
@@ -250,7 +254,6 @@ export const fil: Record<string, string> = {
     'BSP Reference Exchange Rate Bulletin: palitan noong nakaraang trading day (ang USD ay weighted average ng peso–dollar market). Ang pagbabago ay kumpara sa trading day bago nito.',
 
   // Grocery SRP
-  "Couldn't load grocery prices ({error}).": 'Hindi ma-load ang presyo ng grocery ({error}).',
   "DTI's suggested retail prices (SRP) for basic goods, nationwide, effective {date} {year}. Stores shouldn't charge more. Report overpricing to the DTI hotline 1-384.":
     'Suggested retail price (SRP) ng DTI para sa mga pangunahing bilihin sa buong bansa, mula {date} {year}. Hindi dapat lumampas dito ang tindahan. I-report ang overpricing sa DTI hotline 1-384.',
   'Search: sardinas, kape, pandesal, sabon…': 'Hanapin: sardinas, kape, pandesal, sabon…',
@@ -286,6 +289,8 @@ export const fil: Record<string, string> = {
   'Legal max': 'Legal max',
 
   // Gadgets
+  'That gadget is no longer listed by the stores Presyo checks.':
+    'Wala na ang gadget na iyon sa mga tindahang tinitingnan ng Presyo.',
   "Gadget prices aren't available right now.": 'Hindi available ang presyo ng gadget ngayon.',
   '{pct} at {store}': '{pct} sa {store}',
   'Lowest in 30 days': 'Pinakamura sa loob ng 30 araw',
@@ -351,6 +356,9 @@ export const fil: Record<string, string> = {
   'Target price in pesos': 'Target na presyo sa piso',
   'Set alert': 'I-set ang abiso',
   Cancel: 'Kanselahin',
+  'Type a price above zero, like 45 or 1,299.50.': 'Mag-type ng presyong higit sa zero, tulad ng 45 o 1,299.50.',
+  'This alert follows the area average of {item}, now {price}.':
+    'Sinusundan ng abisong ito ang average sa lugar para sa {item}, ngayon {price}.',
   'Now {price}': 'Ngayon {price}',
   'or less. You’ll get a notification when it drops there.': 'o mas mura. May matatanggap kang notification kapag bumaba na roon.',
 
@@ -477,6 +485,12 @@ export const fil: Record<string, string> = {
   'DOH medicine prices': 'Presyo ng gamot ng DOH',
   'Water rates (checked)': 'Singil sa tubig (sinuri)',
   'Jeepney & bus fares (checked)': 'Pamasahe sa jeep at bus (sinuri)',
+
+  // Charts
+  'No history yet.': 'Wala pang nakaraang presyo.',
+  'High {price}': 'Pinakamataas {price}',
+  'Low {price}': 'Pinakamababa {price}',
+  All: 'Lahat',
 
   // Error screen
   'Something went wrong': 'May nagkaproblema',

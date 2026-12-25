@@ -7,6 +7,8 @@ import { bestOffer, metAlerts, parseGadgetId } from '../lib/gadgets';
 import { usePrefs } from '../lib/prefs';
 import { useWatch } from '../lib/watch';
 import { t } from '../i18n';
+import { itemName } from '../i18n/items';
+import { UNIT_LABEL } from '../lib/format';
 import { C, themed } from '../theme';
 import { Card, SectionTitle } from './bits';
 import { whole } from './GadgetsView';
@@ -56,8 +58,9 @@ export function TodayGadgets({ food, onOpenTab }: { food: SummaryItem[]; onOpenT
   const labelOf = (id: string) => {
     const p = picks.find((x) => x.id === id);
     if (p) return `${p.name} ${p.spec}`;
-    return food.find((it) => it.key === id)?.item ?? id;
+    return itemName(food.find((it) => it.key === id)?.item ?? id);
   };
+  const per = (id: string) => UNIT_LABEL[food.find((it) => it.key === id)?.unit ?? ''] ?? '';
   const open = (id: string) => {
     const g = parseGadgetId(id);
     if (g) {
@@ -72,7 +75,7 @@ export function TodayGadgets({ food, onOpenTab }: { food: SummaryItem[]; onOpenT
 
   const mine = picks.filter((p) => watch.has(p.id));
   const deals = (idx.data?.deals ?? []).map((k) => idx.data!.models.find((m) => m.key === k))
-    .filter((m): m is GadgetModel => !!m).slice(0, 3);
+    .filter((m): m is GadgetModel => !!m?.deal).slice(0, 3);
 
   return (
     <>
@@ -83,7 +86,7 @@ export function TodayGadgets({ food, onOpenTab }: { food: SummaryItem[]; onOpenT
             <Pressable key={id} onPress={() => open(id)} accessibilityRole="button">
               <Text style={s.alertText}>
                 <Text style={s.bold}>{labelOf(id)}</Text>{' '}
-                {t('is {price} — at or below your {target} target', { price: whole(price), target: whole(prefs.alerts[id]) })} ›
+                {t('is {price} — at or below your {target} target', { price: `${whole(price)}${per(id)}`, target: whole(prefs.alerts[id]) })} ›
               </Text>
             </Pressable>
           ))}

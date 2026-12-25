@@ -2,7 +2,8 @@ import { ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../i18n';
-import { change, pesoPrice, Price, scale, UNIT_LABEL } from '../lib/format';
+import type { Loaded } from '../lib/data';
+import { change, pesoPrice, Price, scale, soldInTrays, TRAY, UNIT_LABEL } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import { useWatch } from '../lib/watch';
 import { C, R, themed } from '../theme';
@@ -22,8 +23,10 @@ export function Delta({ last, prev, small }: { last: number | null; prev: number
   );
 }
 
-export function PriceRow({ title, subtitle, badge, starred, price, unit, last, prev, spark, onPress }: {
+export function PriceRow({ title, item, subtitle, badge, starred, price, unit, last, prev, spark, onPress }: {
   title: string;
+  /** the item's English name, which decides whether it can show per tray */
+  item?: string;
   subtitle?: string;
   badge?: string;
   starred?: boolean;
@@ -36,8 +39,8 @@ export function PriceRow({ title, subtitle, badge, starred, price, unit, last, p
 }) {
   // Settings → Eggs: per tray of 30 instead of per piece.
   const { prefs } = usePrefs();
-  if (prefs.eggs === 'tray' && unit === 'pc' && /\begg/i.test(title)) {
-    price = scale(price, 30);
+  if (item && soldInTrays(item, unit, prefs.eggs)) {
+    price = scale(price, TRAY);
     unit = 'tray';
   }
   return (
@@ -131,6 +134,24 @@ export function Loading() {
   return <ActivityIndicator color={C.primary} style={{ paddingVertical: 32 }} />;
 }
 
+/** Shown in place of data that didn't load: what happened, and a way to try again. */
+export function LoadFailed({ files, missing }: {
+  files: Pick<Loaded<unknown>, 'error' | 'missing' | 'retry'>[];
+  /** what to say when the site has no such file (nothing to retry) */
+  missing?: string;
+}) {
+  const failed = files.filter((f) => f.error);
+  if (missing && failed.every((f) => f.missing)) return <Notice tone="warn">{missing}</Notice>;
+  return (
+    <View style={[s.notice, { backgroundColor: C.warnBg }]}>
+      <Text style={[s.noticeText, { color: C.warn }]}>{t('Couldn’t load the latest data. Check your connection and try again.')}</Text>
+      <Pressable onPress={() => failed.forEach((f) => f.retry())} style={s.retry} accessibilityRole="button">
+        <Text style={s.retryText}>{t('Retry')}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warn' }) {
   return (
     <View style={[s.notice, tone === 'warn' && { backgroundColor: C.warnBg }]}>
@@ -184,4 +205,6 @@ const s = themed(() => ({
   chipTextOn: { color: C.onPrimary },
   notice: { backgroundColor: C.primarySoft, borderRadius: R.lg, padding: 12, marginHorizontal: 16, marginBottom: 12 },
   noticeText: { fontSize: 13, color: C.primaryDark, lineHeight: 18 },
+  retry: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 44, paddingHorizontal: 16, marginTop: 8, borderRadius: R.pill, borderWidth: 1, borderColor: C.warn },
+  retryText: { fontSize: 14, fontWeight: '700', color: C.warn },
 }));
