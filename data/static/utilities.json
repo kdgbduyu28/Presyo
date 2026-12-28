@@ -1,0 +1,57 @@
+{
+  "note": "Hand-maintained each month: these utilities post their rate tables as images (FAQs & Rates page, 'Average Monthly Rates'). rate = residential total per kWh. Davao Light's comes from its full schedule: the total covers every per-kWh charge, VAT and Davao City's 0.87% franchise tax and real property tax, and leaves out the P5.00 a month metering charge (fixed; 12% VAT applies to distribution charges); the lines were added up to confirm this. Visayan Electric and Cotabato Light post only the average at 200 kWh (at_kwh) with their city's 0.75% franchise tax. November 2026 matches DOE's sheet and the utilities' advisories. support.visayanelectric.com blocks automated access: not used.",
+  "checked": "2026-12-28",
+  "utilities": [
+    {
+      "id": "VECO",
+      "name": "Visayan Electric",
+      "tax_city": "Cebu City",
+      "source": "https://www.visayanelectric.com/customer-services/faq",
+      "months": [
+        {
+          "month": "2026-11",
+          "rate": 15.69,
+          "at_kwh": 200
+        },
+        {
+          "month": "2026-12",
+          "rate": 15.41,
+          "at_kwh": 200
+        }
+      ]
+    },
+    {
+      "id": "DLPC",
+      "name": "Davao Light",
+      "tax_city": "Davao City",
+      "source": "https://www.davaolight.com/customer-services/faqs-rates",
+      "months": [
+        {
+          "month": "2026-11",
+          "rate": 13.4828,
+          "fixed": 5,
+          "fixed_vat": 12
+        },
+        {
+          "month": "2026-12",
+          "rate": 13.7973,
+          "fixed": 5,
+          "fixed_vat": 12
+        }
+      ]
+    },
+    {
+      "id": "CLPC",
+      "name": "Cotabato Light",
+      "tax_city": "Cotabato City",
+      "source": "https://www.cotabatolight.com/customer-services/faq",
+      "months": [
+        {
+          "month": "2026-12",
+          "rate": 12.7428,
+          "at_kwh": 200
+        }
+      ]
+    }
+  ]
+}

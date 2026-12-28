@@ -31,6 +31,8 @@ MAX_AGE: dict[str, int] = {
     "doh_dpri": 400,          # yearly-ish
     "water_table": 120,       # hand-checked each quarter
     "fares_table": 120,
+    "rail_table": 120,
+    "utilities_table": 45,    # hand-checked each month
 }
 
 

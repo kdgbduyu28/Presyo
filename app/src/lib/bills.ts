@@ -74,6 +74,76 @@ export function meralcoBill(points: BillPoint[], kwh: number): number | null {
   return fixed + (above[1] - fixed) * (kwh / above[0]);
 }
 
+// ---------- Other utilities: their own posted residential rates
+
+export type UtilityMonth = {
+  month: string;
+  /** residential total per kWh, taxes included */
+  rate: number;
+  /** the rate is the utility's average at this use (it doesn't post the parts) */
+  at_kwh?: number;
+  /** monthly charge on top of `rate`, before `fixed_vat` percent VAT */
+  fixed?: number;
+  fixed_vat?: number;
+};
+
+export type UtilitiesFile = {
+  checked: string;
+  utilities: { id: string; name: string; tax_city: string; source: string; months: UtilityMonth[] }[];
+};
+
+/** A utility's own latest rate, unless DOE's sheet (`doeMonth`) already has a newer month. */
+export function utilityRate(file: UtilitiesFile | null | undefined, id: string, doeMonth: string) {
+  const utility = file?.utilities.find((u) => u.id === id);
+  const latest = utility?.months.at(-1);
+  return utility && latest && latest.month >= doeMonth ? { ...utility, latest } : null;
+}
+
+export function utilityBill(m: UtilityMonth, kwh: number): number {
+  return kwh * m.rate + (m.fixed ?? 0) * (1 + (m.fixed_vat ?? 0) / 100);
+}
+
+// ---------- LRT and MRT
+
+export type RailTicket = {
+  /** stored: beep card; single: single journey ticket; any: one fare for both */
+  id: 'stored' | 'single' | 'any';
+  /** how the operator's discounted matrix rounds half fares to the peso; absent if it publishes none */
+  round?: 'none' | 'up' | 'down';
+  /** fares[i][j]: station i to station i + 1 + j */
+  fares: number[][];
+};
+
+export type RailLine = {
+  id: string;
+  name: string;
+  operator: string;
+  effective?: string;
+  source: string;
+  /** a discount every passenger gets for now */
+  everyone?: { pct: number; since: string; source: string };
+  stations: string[];
+  tickets: RailTicket[];
+};
+
+export type RailFile = {
+  checked: string;
+  discount: { pct: number; who: string };
+  lines: RailLine[];
+};
+
+/** Regular fare and what the passenger pays. The discount for students, seniors
+ *  and PWDs doesn't add to one everybody gets. Null for the same station. */
+export function railFare(line: RailLine, ticket: RailTicket, from: number, to: number, discountPct = 0) {
+  const a = Math.min(from, to);
+  const regular = ticket.fares[a]?.[Math.max(from, to) - a - 1];
+  if (regular == null) return null;
+  const pct = Math.max(discountPct, line.everyone?.pct ?? 0);
+  const exact = regular * (1 - pct / 100);
+  const pay = ticket.round === 'up' ? Math.ceil(exact) : ticket.round === 'down' ? Math.floor(exact) : exact;
+  return { regular, pay };
+}
+
 // ---------- Water (MWSS concessionaires)
 
 export type WaterAdjustment = {

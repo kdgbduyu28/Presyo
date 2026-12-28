@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { BillPoint, meralcoBill } from '../lib/bills';
+import { BillPoint, meralcoBill, UtilitiesFile, utilityBill, utilityRate } from '../lib/bills';
 import { useJson } from '../lib/data';
 import { lastTwo, parseAmount, peso, periodLabel } from '../lib/format';
 import { NCR, Place, PlacesFile } from '../lib/places';
-import { pressedButton } from '../lib/a11y';
+import { linkTo, pressedButton } from '../lib/a11y';
 import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
@@ -26,6 +26,7 @@ export function PowerView({ place, places }: { place: Place; places: PlacesFile 
   const own = useJson<PowerFile>(`power/${place.region}.json`);
   const ncr = useJson<PowerFile>(MERALCO_REGIONS.has(place.region) && place.region !== NCR ? `power/${NCR}.json` : null);
   const meralco = useJson<MeralcoFile>(MERALCO_REGIONS.has(place.region) ? 'power/meralco.json' : null);
+  const posted = useJson<UtilitiesFile>(place.region === NCR ? null : 'power/utilities.json');
   const { prefs, set } = usePrefs();
   const choice = prefs.utility;
   const [kwh, setKwhText] = useState(String(prefs.kwh));
@@ -59,6 +60,9 @@ export function PowerView({ place, places }: { place: Place; places: PlacesFile 
   // instead of kWh × average rate (the rate per kWh steps up at 200/300/400 kWh).
   const mer = chosen?.u.id === 'MERALCO' ? meralco.data?.months.at(-1) : undefined;
   const merBill = mer && k ? meralcoBill(mer.regular, k) : null;
+  // Some other utilities post their rates before DOE's sheet has the month.
+  const table = chosen ? utilityRate(posted.data, chosen.u.id, file.periods[chosen.lastIdx]) : null;
+  const bill = merBill ?? (k && table ? utilityBill(table.latest, k) : k && chosen ? k * (chosen.last as number) : null);
 
   return (
     <View>
@@ -66,7 +70,7 @@ export function PowerView({ place, places }: { place: Place; places: PlacesFile 
         <>
           <SectionTitle>{t('Your utility')} · {periodLabel(file.periods[chosen.lastIdx])}</SectionTitle>
           <Card style={{ padding: 16 }}>
-            <Text style={s.du}>{chosen.u.name ?? chosen.u.id}</Text>
+            <Text style={s.du}>{table?.name ?? chosen.u.name ?? chosen.u.id}</Text>
             <Text style={s.duType}>{typeLabel(chosen.u.type)}</Text>
             <View style={s.big}>
               <Text style={s.bigPrice}>{peso(chosen.last as number)}<Text style={s.bigUnit}>/kWh</Text></Text>
@@ -78,7 +82,7 @@ export function PowerView({ place, places }: { place: Place; places: PlacesFile 
               <TextInput value={kwh} onChangeText={setKwh} keyboardType="number-pad" style={s.input}
                 accessibilityLabel={t('Monthly use in kWh')} selectTextOnFocus />
               <Text style={s.billLabel}>kWh  ≈</Text>
-              <Text style={s.billValue}>{merBill != null ? peso(merBill) : k ? peso(k * (chosen.last as number)) : '—'}</Text>
+              <Text style={s.billValue}>{bill != null ? peso(bill) : '—'}</Text>
             </View>
             <Text style={s.caption}>
               {merBill != null && mer
@@ -86,6 +90,21 @@ export function PowerView({ place, places }: { place: Place; places: PlacesFile 
                 : ''}
               {t('Check “kWh used” on your bill. A typical home uses 150–250 kWh a month.')}
             </Text>
+            {table ? (
+              <>
+                <Text style={s.caption}>
+                  {table.latest.at_kwh
+                    ? t('{month} bill from {company}’s own average of {rate}/kWh at {n} kWh, with VAT and the franchise tax of {city}. Bills for other amounts are approximate.', {
+                      month: periodLabel(table.latest.month), company: table.name, rate: peso(table.latest.rate), n: table.latest.at_kwh, city: table.tax_city })
+                    : t('{month} bill from {company}’s own rate table: {rate}/kWh plus {fixed} a month for metering, with VAT and the taxes of {city} (they vary by city).', {
+                      month: periodLabel(table.latest.month), company: table.name, rate: peso(table.latest.rate), fixed: peso(table.latest.fixed ?? 0), city: table.tax_city })}
+                  {` ${t('Before lifeline and senior citizen discounts.')}`}
+                </Text>
+                <Pressable {...linkTo(table.source)} style={s.link}>
+                  <Text style={s.linkText}>{t('{company} rates (last checked {date})', { company: table.name, date: periodLabel(posted.data!.checked) })}</Text>
+                </Pressable>
+              </>
+            ) : null}
             <View style={{ marginTop: 14 }}>
               <Chart periods={file.periods} values={chosen.u.s} height={130} />
             </View>
@@ -143,5 +162,7 @@ const s = themed(() => ({
   rowSub: { fontSize: 12, color: C.muted, marginTop: 1 },
   rowPrice: { fontSize: 15, fontWeight: '700', color: C.text, fontVariant: ['tabular-nums'] },
   unit: { fontSize: 12, fontWeight: '400', color: C.muted },
+  link: { minHeight: 44, justifyContent: 'center' },
+  linkText: { fontSize: 13, fontWeight: '700', color: C.primary },
   source: { fontSize: 12, color: C.faint, marginHorizontal: 16, marginBottom: 24 },
 }));

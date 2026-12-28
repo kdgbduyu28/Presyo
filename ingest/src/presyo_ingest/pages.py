@@ -779,7 +779,7 @@ def collect(data: Path) -> list[Page]:
     sections += [
         ("fuel", lambda: fuel_section(read, places, [c for c in codes("fuel") if c != "adjust"])),
         ("lpg", lambda: lpg_section(read, places, [c for c in codes("lpg") if c != "ncr-monthly"])),
-        ("electricity", lambda: power_section(read, places, [c for c in codes("power") if c != "meralco"])),
+        ("electricity", lambda: power_section(read, places, [c for c in codes("power") if c not in ("meralco", "utilities")])),
         ("grocery", lambda: grocery_section(read)),
         ("gadgets", lambda: gadget_section(read)),
     ]

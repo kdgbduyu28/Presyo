@@ -498,13 +498,14 @@ def build() -> None:
     # ---- medicine: DOH reference prices (latest booklet) + legal maximum retail prices
     total += _build_medicine(meta)
 
-    # ---- hand-maintained tables (water tariffs, PUV fares)
-    for name in ("water", "fares"):
+    # ---- hand-maintained tables (water tariffs, PUV and rail fares, electric utilities' own rates)
+    for name, out in (("water", "water.json"), ("fares", "fares.json"), ("rail", "rail.json"),
+                      ("utilities", "power/utilities.json")):
         p = DATA / "static" / f"{name}.json"
         if p.exists():
             body = json.loads(p.read_text())
             body.pop("note", None)
-            total += _write(f"{name}.json", body)
+            total += _write(out, body)
             meta["sources"][f"{name}_table"] = {"latest": body["checked"]}
 
     # ---- DTI suggested retail prices (national)
