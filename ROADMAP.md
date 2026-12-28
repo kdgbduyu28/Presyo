@@ -71,5 +71,6 @@ Planned work, roughly in priority order. Done items move to the changelog / git 
 ## Infra
 - Push touching `ingest/` also fetches: done 2026-11-06 (`update.yml` diffs the push against its base).
 - Health check: done 2026-11-06. `presyo-ingest health` warns (GitHub Actions annotation) when a source's latest
-  document is older than its usual cadence (`ingest/src/presyo_ingest/health.py`). Next: open an issue instead.
+  document is older than its usual cadence (`ingest/src/presyo_ingest/health.py`). Since 2026-12-28 the workflow
+  also keeps one GitHub issue with the list (`scripts/stale-issue.sh`), closed when everything is current.
 - Store builds (EAS) once native features (push, widgets) are needed.

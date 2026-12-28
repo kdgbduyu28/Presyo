@@ -66,7 +66,11 @@ def main() -> None:
             sys.exit(2)
         pages.write(APP_DATA, Path(sys.argv[2]))
     elif cmd == "health":
-        health.check()
+        i = sys.argv.index("--report") + 1 if "--report" in sys.argv else 0
+        if i and i >= len(sys.argv):
+            print("usage: presyo-ingest health [--report <file>]")
+            sys.exit(2)
+        health.check(report_to=Path(sys.argv[i]) if i else None)
     elif cmd == "all":
         # One government site being down must not block the others (or the
         # build): run every source, report failures, and still build.
