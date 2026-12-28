@@ -44,7 +44,7 @@ MIN_OFFERS = 2       # gadgets: fewer priced offers than this makes a thin page
 DA = ("DA Bantay Presyo", "https://www.da.gov.ph/price-monitoring/")
 PSA = ("PSA OpenSTAT", "https://openstat.psa.gov.ph/")
 DOE = ("Department of Energy", "https://www.doe.gov.ph/")
-MERALCO = ("Meralco", "https://company.meralco.com.ph/news-and-advisories/rates-archives")
+MERALCO = ("Meralco", "https://www.meralco.com.ph/governance/regulatory/rates-archive")
 DTI = ("DTI", "https://www.dti.gov.ph/dti-consumer-space/dti-latest-srps-basic-necessities-prime-commodities/")
 
 
