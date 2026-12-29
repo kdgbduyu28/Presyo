@@ -10,6 +10,7 @@
     presyo-ingest forex          BSP reference exchange rates (daily + history backfill)
     presyo-ingest gadgets        phones, tablets, Macs, consoles... at PH stores (+ Apple abroad)
     presyo-ingest medicine       DOH Drug Price Reference Index + maximum retail prices
+    presyo-ingest shops          fuel stations and LPG shops from OpenStreetMap (monthly)
     presyo-ingest markets        geocode DA markets missing coordinates
     presyo-ingest all            everything above + build
     presyo-ingest build          write app/public/data from data/
@@ -23,7 +24,7 @@ import sys
 
 def main() -> None:
     from . import build, geo, health
-    from .sources import da, doe, dpri, dti, forex, gadgets, lpg, meralco, power, psa
+    from .sources import da, doe, dpri, dti, forex, gadgets, lpg, meralco, osm, power, psa
 
     cmd = sys.argv[1] if len(sys.argv) > 1 else "all"
     force = "--force" in sys.argv
@@ -51,6 +52,8 @@ def main() -> None:
         gadgets.ingest(force=force)
     elif cmd == "medicine":
         dpri.ingest(force=force)
+    elif cmd == "shops":
+        osm.ingest(geo.Gazetteer(), force=force)
     elif cmd == "markets":
         da.geocode_markets(geo.Gazetteer())
     elif cmd == "build":
@@ -86,6 +89,7 @@ def main() -> None:
             ("forex", lambda: forex.ingest(force=force)),
             ("gadgets", lambda: gadgets.ingest(force=force)),
             ("medicine", lambda: dpri.ingest(force=force)),
+            ("shops", lambda: osm.ingest(gz, force=False)),
         ]
         failed = []
         for name, step in steps:

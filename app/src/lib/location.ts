@@ -13,12 +13,14 @@ export type Spot = {
 
 const KEY = 'presyo.spot.v1';
 
-export async function locate(): Promise<Spot> {
+/** `precise`: where you stand (the map) instead of which city you are in. */
+export async function locate({ precise = false } = {}): Promise<Spot> {
   const { status } = await Location.requestForegroundPermissionsAsync();
   if (status !== 'granted') throw new Error(t('Location permission was not granted.'));
-  // A city-level fix is all we need, so prefer a quick cached position.
-  const last = await Location.getLastKnownPositionAsync({ maxAge: 30 * 60_000, requiredAccuracy: 5000 });
-  const pos = last ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+  // Mostly a city-level fix is all we need, so prefer a quick cached position.
+  const last = await Location.getLastKnownPositionAsync(precise
+    ? { maxAge: 60_000, requiredAccuracy: 100 } : { maxAge: 30 * 60_000, requiredAccuracy: 5000 });
+  const pos = last ?? (await Location.getCurrentPositionAsync({ accuracy: precise ? Location.Accuracy.High : Location.Accuracy.Balanced }));
   return { lat: pos.coords.latitude, lng: pos.coords.longitude, via: 'gps' };
 }
 

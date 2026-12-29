@@ -11,7 +11,7 @@ import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
 import { Chart } from './Chart';
-import { Card, Notice, PriceRow, SectionTitle } from './bits';
+import { Card, MapButton, Notice, PriceRow, SectionTitle } from './bits';
 import { Sheet } from './Sheet';
 
 // ---------------------------------------------------------------- adjustments
@@ -85,7 +85,7 @@ export function useLpg(place: Place, spot: Spot, places: PlacesFile) {
   }, [area, data]);
 }
 
-export function LpgSection({ place, spot, places }: { place: Place; spot: Spot; places: PlacesFile }) {
+export function LpgSection({ place, spot, places, onMap }: { place: Place; spot: Spot; places: PlacesFile; onMap: () => void }) {
   const lpg = useLpg(place, spot, places);
   const [open, setOpen] = useState(false);
   const monthly = useJson<LpgMonthly>(place.region === NCR ? 'lpg/ncr-monthly.json' : null);
@@ -109,6 +109,7 @@ export function LpgSection({ place, spot, places }: { place: Place; spot: Spot; 
           onPress={() => setOpen(true)}
         />
       </Card>
+      <MapButton onPress={onMap} />
       <Sheet open={open} onClose={() => setOpen(false)} title={t('LPG, 11 kg tank')}>
         <Text style={s.caption}>{name} · {t('DOE monthly monitoring, {month}', { month: periodLabel(month.start.slice(0, 7)) })}</Text>
         <Text style={[s.h3, { marginTop: 14 }]} {...heading(3)}>{t('By brand · lowest to highest')}</Text>

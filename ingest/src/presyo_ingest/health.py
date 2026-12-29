@@ -29,6 +29,7 @@ MAX_AGE: dict[str, int] = {
     "bsp_forex": 6,           # trading days
     "gadgets": 3,             # checked twice a day, stored on change
     "doh_dpri": 400,          # yearly-ish
+    "osm_shops": 60,          # refreshed monthly
     "water_table": 120,       # hand-checked each quarter
     "fares_table": 120,
 }

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import type { Vehicle } from './garage';
 import { useStored } from './stored';
 
 /** A city/town the user picked before ("recent places"). */
@@ -20,6 +21,9 @@ export type Prefs = {
   fuel: string;
   /** km per liter for the trip calculator */
   kmpl: number;
+  /** your vehicles (Map); the one in use keeps `fuel` and `kmpl` equal to its own */
+  vehicles: Vehicle[];
+  vehicle: string | null;
   /** usual monthly electricity use */
   kwh: number;
   /** distribution utility per PSGC region */
@@ -56,6 +60,8 @@ export const DEFAULT_PREFS: Prefs = {
   compare: null,
   fuel: 'fuel_ron91',
   kmpl: 12,
+  vehicles: [],
+  vehicle: null,
   kwh: 200,
   utility: {},
   lpgBrand: null,

@@ -13,7 +13,7 @@ import { BASKET_KEY, useStored } from '../lib/stored';
 import { t } from '../i18n';
 import { itemName } from '../i18n/items';
 import { C, R, themed } from '../theme';
-import { Card, Columns, LoadFailed, Loading, Notice, SectionTitle } from './bits';
+import { Card, Columns, LoadFailed, Loading, MapButton, Notice, SectionTitle } from './bits';
 import { MarketMap } from './MarketMap';
 
 export const STARTER: BasketLine[] = [
@@ -36,8 +36,8 @@ function qtyLabel(key: string, qty: number) {
 }
 
 /** Your palengke list, priced at the markets near you. */
-export function BasketView({ place, spot, places, markets, wide }: {
-  place: Place; spot: Spot; places: PlacesFile; markets: Market[]; wide?: boolean;
+export function BasketView({ place, spot, places, markets, wide, onMap }: {
+  place: Place; spot: Spot; places: PlacesFile; markets: Market[]; wide?: boolean; onMap: () => void;
 }) {
   const { prefs } = usePrefs();
   const [lines, setLines, ready] = useStored<BasketLine[]>(BASKET_KEY, STARTER);
@@ -132,6 +132,7 @@ export function BasketView({ place, spot, places, markets, wide }: {
               label: `₱${Math.round(r.total).toLocaleString('en-PH')}${r.missing.length ? '*' : ''}`,
               best: i === 0 && !r.missing.length,
             }))} />
+            <MapButton onPress={onMap} />
             {results.some((r) => r.missing.length) ? <Text style={s.mapNote}>{t('* missing some items')}</Text> : null}
           </>
         ) : lines.length ? <Notice>{t('No DA-monitored market within {km} km reports these items. Raise the distance or add favourite markets in Settings.', { km: prefs.basketKm })}</Notice> : null

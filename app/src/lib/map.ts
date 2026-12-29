@@ -10,6 +10,22 @@ export function project(lat: number, lng: number, z: number): { x: number; y: nu
   return { x: ((lng + 180) / 360) * size, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * size };
 }
 
+/** The point at a world pixel position: undoes `project`. */
+export function unproject(x: number, y: number, z: number): Pt {
+  const size = TILE * 2 ** z;
+  return {
+    lat: (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / size))) * 180) / Math.PI,
+    lng: (x / size) * 360 - 180,
+  };
+}
+
+/** Whole zoom level at which `km` to either side of a point roughly fills `w` pixels. */
+export function zoomFor(km: number, lat: number, w: number, { min = 10, max = 15 } = {}): number {
+  const perPixel = (2 * km) / w;
+  const z = Math.round(Math.log2((40_075 * Math.cos((lat * Math.PI) / 180)) / (TILE * perPixel)));
+  return Math.min(max, Math.max(min, z));
+}
+
 export type Pt = { lat: number; lng: number };
 
 /** Highest zoom (up to `max`) at which every point fits in w×h with `pad` px to spare,

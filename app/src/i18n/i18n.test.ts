@@ -14,6 +14,7 @@ const TRANSLATED = ['app/index.tsx', 'app/settings.tsx', 'components/TodayView.t
   'components/FoodView.tsx', 'components/Search.tsx', 'components/bits.tsx', 'components/TodayGadgets.tsx',
   'components/FuelExtras.tsx', 'components/ShareImage.tsx', 'components/CompareView.tsx',
   'components/LocationPicker.tsx', 'components/MarketMap.tsx',
+  'components/MapView.tsx', 'components/SlippyMap.tsx', 'components/PlaceDetail.tsx', 'components/Vehicles.tsx',
   'components/FuelView.tsx', 'components/PowerView.tsx', 'components/WaterView.tsx', 'components/FaresView.tsx',
   'components/ForexView.tsx', 'components/GroceryView.tsx', 'components/MedicineView.tsx',
   'components/GadgetsView.tsx', 'components/AlertControl.tsx',

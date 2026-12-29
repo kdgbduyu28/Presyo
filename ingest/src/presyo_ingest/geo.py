@@ -1,7 +1,7 @@
 """Gazetteer: PSGC regions / provinces / cities / municipalities with centroids.
 
 Names and hierarchy come from the PSGC mirror at psgc.gitlab.io; centroids are
-computed from the 2023 PSGC boundary polygons in faeldon/philippines-json-maps
+computed from the PSGC boundary polygons in faeldon/philippines-json-maps
 (MIT). The result is committed as data/areas.json, so this only re-runs when
 the PSGC changes.
 """
@@ -9,8 +9,10 @@ the PSGC changes.
 import json
 import re
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 
-from shapely.geometry import shape
+from shapely import STRtree
+from shapely.geometry import Point, shape
 
 from . import net
 from .paths import DATA
@@ -45,27 +47,35 @@ def norm(name: str) -> str:
     return re.sub(r"\s*\bcity\b\s*", " ", full_key(name)).strip()
 
 
-def _centroids() -> tuple[dict[str, tuple[float, float]], dict[tuple[str, str], tuple[float, float]]]:
-    """(10-digit PSGC -> (lat, lng), (region10, name key) -> (lat, lng))."""
+def _features(detail: str = "lowres") -> list[dict]:
+    """Every city/municipality polygon in the boundary set (GeoJSON features)."""
     tree = net.get(MAPS_TREE).json()["tree"]
     files = [
         t["path"]
         for t in tree
-        if t["path"].startswith("2023/geojson/provdists/lowres/") and t["type"] == "blob"
+        if t["path"].startswith(f"latest/geojson/provdists/{detail}/") and t["type"] == "blob"
     ]
+    out = []
+    with ThreadPoolExecutor(6) as pool:
+        local_files = list(pool.map(lambda p: net.fetch_cached(MAPS_RAW + p, "maps/" + p.rsplit("/", 1)[1]), files))
+    for local in local_files:
+        # A few files are empty GeometryCollections (e.g. BARMM's SGA).
+        out += [f for f in json.loads(local.read_text()).get("features", []) if f.get("geometry")]
+    if not out:
+        raise RuntimeError(f"geo: no boundaries at {MAPS_TREE}; has the repository moved its files again?")
+    return out
+
+
+def _centroids() -> tuple[dict[str, tuple[float, float]], dict[tuple[str, str], tuple[float, float]]]:
+    """(10-digit PSGC -> (lat, lng), (region10, name key) -> (lat, lng))."""
     by_code: dict[str, tuple[float, float]] = {}
     by_name: dict[tuple[str, str], tuple[float, float]] = {}
-    for path in files:
-        local = net.fetch_cached(MAPS_RAW + path, "maps/" + path.rsplit("/", 1)[1])
-        # A few files are empty GeometryCollections (e.g. BARMM's SGA).
-        for f in json.loads(local.read_text()).get("features", []):
-            if not f.get("geometry"):
-                continue
-            c = shape(f["geometry"]).centroid
-            props = f["properties"]
-            ll = (round(c.y, 5), round(c.x, 5))
-            by_code[str(props["adm3_psgc"]).zfill(10)] = ll
-            by_name[(str(props["adm1_psgc"]).zfill(10), norm(props["adm3_en"]))] = ll
+    for f in _features():
+        c = shape(f["geometry"]).centroid
+        props = f["properties"]
+        ll = (round(c.y, 5), round(c.x, 5))
+        by_code[str(props["adm3_psgc"]).zfill(10)] = ll
+        by_name[(str(props["adm1_psgc"]).zfill(10), norm(props["adm3_en"]))] = ll
     return by_code, by_name
 
 
@@ -201,3 +211,34 @@ class Gazetteer:
             if len(hits) == 1:
                 return hits[0]["code"]
         return None
+
+
+class Boundaries:
+    """Which city or municipality a point is in (PSGC code)."""
+
+    def __init__(self, gz: Gazetteer):
+        self.lgus = [a for a in gz.lgus if a["lat"] is not None]
+        self.shapes, self.codes = [], []
+        # The outlines carry no code we store, so each is matched to a place of
+        # its name whose centre lies in it or close by.
+        by_name: dict[str, list[dict]] = {}
+        for a in self.lgus:
+            by_name.setdefault(norm(a["name"]), []).append(a)
+        for f in _features("medres"):  # the coarse ones cut corners at city borders
+            area = shape(f["geometry"])
+            hits = [(area.distance(Point(a["lng"], a["lat"])), a["code"])
+                    for a in by_name.get(norm(f["properties"]["adm3_en"]), [])]
+            if hits and min(hits)[0] < 0.1:  # degrees, about 11 km
+                self.shapes.append(area)
+                self.codes.append(min(hits)[1])
+        self.tree = STRtree(self.shapes)
+
+    def city(self, lat: float, lng: float) -> str:
+        inside = self.tree.query(Point(lng, lat), predicate="intersects")
+        if len(inside):
+            return self.codes[inside[0]]
+        # On the shoreline: the nearest outline. Farther off, a place the outlines lack: the nearest centre.
+        near = int(self.tree.nearest(Point(lng, lat)))
+        if self.shapes[near].distance(Point(lng, lat)) < 0.02:  # degrees, about 2 km
+            return self.codes[near]
+        return min(self.lgus, key=lambda a: (a["lat"] - lat) ** 2 + (a["lng"] - lng) ** 2)["code"]

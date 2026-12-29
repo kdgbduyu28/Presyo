@@ -142,6 +142,33 @@ export type Loaded<T> = {
   retry: () => void;
 };
 
+/** Fetch several files of the same kind; the ones the site doesn't have are left out. */
+export function useFiles<T>(paths: string[]): Loaded<T[]> {
+  const key = paths.join('|');
+  const [state, setState] = useState<Omit<Loaded<T[]>, 'retry'> & { key: string }>({ loading: key !== '', key });
+  const [tries, setTries] = useState(0);
+  const fetched = useRound();
+  const retry = useCallback(() => setTries((n) => n + 1), []);
+  useEffect(() => {
+    let live = true;
+    const kept = (s: typeof state) => s.key === key && s.data !== undefined;
+    setState((s) => (kept(s) ? s : { loading: key !== '', key }));
+    const one = (path: string) => load<T>(path).catch((e: Error) => {
+      if (e instanceof LoadError && e.missing) return null;
+      throw e;
+    });
+    Promise.all(key ? key.split('|').map(one) : []).then(
+      (all) => live && setState({ data: all.filter((x): x is Awaited<T> => x != null), loading: false, key }),
+      (e: Error) => live && setState((s) => (kept(s) ? s : { error: e.message, loading: false, key })),
+    );
+    return () => {
+      live = false;
+    };
+  }, [key, tries, fetched]);
+  if (state.key !== key) return { loading: key !== '', retry };
+  return { ...state, retry };
+}
+
 /** Fetch one JSON file; `null` path = nothing to load. */
 export function useJson<T>(path: string | null): Loaded<T> {
   const [state, setState] = useState<Omit<Loaded<T>, 'retry'> & { path: string | null }>({ loading: path != null, path });
