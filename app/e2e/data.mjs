@@ -100,6 +100,28 @@ const files = {
     }],
   },
   [`lpg/${QC}.json`]: { months: [{ start: '2026-12-01', end: '2026-12-31', rows: [{ brand: 'Gasul', p: 1130 }, { brand: 'Solane', p: [1050, 1090] }] }] },
+  // Around the picked Quezon City spot; the last one is about 9 km north.
+  'map/index.json': { checked: '2026-12-20', cell: 0.25, fuel: ['58_484', '59_484'] },
+  'map/fuel/58_484.json': {
+    areas: { [QC]: { start: '2026-12-15', end: '2026-12-21', p: {
+      fuel_ron91: { Petron: [66, 68], Unioil: 64, Shell: 70, Independent: [60, 66] }, fuel_diesel: { Petron: 55, Shell: 57 },
+    } } },
+    shops: [
+      ['n1', 'Petron', 'Petron', 14.679, 121.062, QC, QC, 'Kalayaan Avenue'],
+      ['n2', 'Unioil', 'Unioil', 14.690, 121.045, QC, QC],
+      ['n3', 'Shell', 'Shell', 14.665, 121.075, QC, QC, 'Katipunan Avenue'],
+      ['n4', 'EcoOil', 'Independent', 14.660, 121.040, QC, QC],
+      ['n5', '', '', 14.672, 121.045, QC, null],
+    ],
+  },
+  'map/fuel/59_484.json': {
+    areas: { [QC]: { start: '2026-12-15', end: '2026-12-21', p: { fuel_ron91: { Caltex: 69 } } } },
+    shops: [['n6', 'Caltex', 'Caltex', 14.757, 121.0597, QC, QC]],
+  },
+  'map/lpg.json': {
+    areas: { [QC]: { start: '2026-12-01', end: '2026-12-31', p: { lpg_11kg: { Gasul: 1130, Solane: [1050, 1090], '*': 1100 } } } },
+    shops: [['n7', 'Gasul', 'Gasul', 14.680, 121.058, QC, QC], ['n8', 'Aling Nena LPG', '*', 14.670, 121.065, QC, QC]],
+  },
   'lpg/ncr-monthly.json': { periods: months, s: months.map((_, i) => [900 + i * 10, 1200 + i * 10]) },
   [`power/${NCR}.json`]: power('MERALCO', 14.5),
   [`power/${ILOCOS}.json`]: power('INEC', 11.8),

@@ -4,6 +4,17 @@
 import type { FuelFile, FuelRow } from './data';
 import { daysAgo, value } from './format.ts';
 
+/** Products a station can have on the map, most bought first. */
+export const FUEL_LABEL: Record<string, string> = {
+  fuel_ron91: 'Gasoline RON 91', fuel_ron95: 'Gasoline RON 95', fuel_diesel: 'Diesel',
+  fuel_ron97: 'Gasoline RON 97', fuel_ron100: 'Gasoline RON 100', fuel_diesel_plus: 'Diesel Plus',
+};
+/** The same, short enough for a button. */
+export const FUEL_SHORT: Record<string, string> = {
+  fuel_ron91: 'RON 91', fuel_ron95: 'RON 95', fuel_diesel: 'Diesel',
+  fuel_ron97: 'RON 97', fuel_ron100: 'RON 100', fuel_diesel_plus: 'Diesel Plus',
+};
+
 type Week = FuelFile['weeks'][number];
 
 export type FuelSummary = {

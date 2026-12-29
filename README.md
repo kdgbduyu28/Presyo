@@ -17,6 +17,7 @@ Palengke, pump and household prices near you, from Philippine government monitor
 | Apple prices abroad (iPhone, iPad) | Apple Store US, JP, SG, HK, AE, SA (converted at the BSP rate) | model × variant × country | checked twice a day |
 | Medicine | DOH Drug Price Reference Index + MRP/MWP list (PDFs) | national, per unit | when DOH publishes |
 | Water | MWSS concessionaires (hand-maintained `data/static/water.json`) | Maynilad / Manila Water zones | quarterly |
+| Fuel stations and LPG shops on the map | OpenStreetMap (Overpass) | place, brand, street | monthly |
 | Jeepney & bus fares | LTFRB (hand-maintained `data/static/fares.json`) | national | when LTFRB changes fares |
 
 <p align="center">
@@ -53,6 +54,20 @@ from the same JSON the app reads, so every scheduled deploy refreshes them. Food
 reported lately and gadgets with fewer than two offers get no page. An unknown `/prices/…`
 path is a 404; any other unknown path still opens the app, so don't add a `404.html` at
 the root. CI audits the built pages with Lighthouse (`lighthouserc.json`).
+
+### Price map
+
+The Map tab (`app/src/components/MapView.tsx`) shows fuel stations, DA markets, your Basket list and LPG shops
+on OpenStreetMap tiles, drawn and moved by `SlippyMap.tsx` (no map library). `presyo-ingest shops` writes
+`data/shops.json`; `build` joins it to DOE's latest prices in `map/fuel/<cell>.json` and `map/lpg.json`.
+
+- DOE reports a range per brand and city, so a station's price is an **estimate** (`~`), never its own figure. A
+  station is priced by its city, else by the nearest monitored area within 20 km that lists the brand. Stations
+  without a known brand get none. On 2026-12-28 that covered 98% of stations in Metro Manila, 48% nationwide.
+- When DOE hasn't reported a city lately, its prices are moved by the weekly changes the oil companies announced since
+  (`apply_changes` in `build.py`). On Oct–Dec 2026 reports that brought the typical miss from ₱2.40 to ₱0.35 a liter.
+- Saved prices, fill-ups, favourites (`presyo.map.v1`) and vehicles stay on the device. Nothing is shared.
+- `data/shops.json` is © OpenStreetMap contributors, under the [ODbL](https://opendatacommons.org/licenses/odbl/).
 
 ### Price alerts
 

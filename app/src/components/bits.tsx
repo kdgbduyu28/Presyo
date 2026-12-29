@@ -102,6 +102,15 @@ export function ShareButton({ text }: { text: string }) {
   );
 }
 
+/** Opens the Map tab on what this screen shows. */
+export function MapButton({ onPress, style }: { onPress: () => void; style?: object }) {
+  return (
+    <Pressable onPress={onPress} style={[s.mapButton, style]} accessibilityRole="button">
+      <Text style={s.shareText}>🗺 {t('See on map')}</Text>
+    </Pressable>
+  );
+}
+
 /** Two columns on wide screens, stacked on phones. */
 export function Columns({ wide, left, right }: { wide?: boolean; left: ReactNode; right: ReactNode }) {
   if (!wide) return <View>{left}{right}</View>;
@@ -215,6 +224,10 @@ const s = themed(() => ({
   starBtnOn: { backgroundColor: C.star, borderColor: C.star },
   starBtnText: { fontSize: 13, fontWeight: '600', color: C.text },
   share: { marginTop: 20, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  mapButton: {
+    alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, marginHorizontal: 16, marginBottom: 12,
+    borderRadius: R.pill, borderWidth: 1, borderColor: C.line, backgroundColor: C.card,
+  },
   shareText: { color: C.primary, fontWeight: '600', fontSize: 14 },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
   col: { flex: 1, minWidth: 0 },

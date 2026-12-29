@@ -33,6 +33,7 @@ async function check(page: Page) {
 /** Every tab, with something only its data can show. */
 const TABS: Record<string, string | RegExp> = {
   today: /^Well Milled Rice/,
+  map: /^Cheapest close by/,
   basket: 'My palengke list',
   compare: 'Your Basket list',
   rice: /^Well Milled Rice/,
@@ -90,6 +91,26 @@ test('item, fuel and gadget sheets', async ({ page }) => {
   }
 });
 
+test('map: list, station, price form and vehicle form', async ({ page }) => {
+  test.slow();
+  await open(page, '/?tab=map');
+  await page.getByRole('button', { name: 'Show the list' }).click();
+  await expect(page.getByRole('button', { name: /^Petron, Kalayaan/ })).toBeVisible();
+  await check(page);
+  await page.getByRole('button', { name: /^Petron, Kalayaan/ }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByText('Know the price here?')).toBeVisible();
+  await sheet.getByRole('button', { name: 'I filled up here' }).click();
+  await sheet.getByRole('button', { name: 'It is different' }).click();
+  await scan(page);
+  expect(await smallTargets(page)).toEqual([]);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: /^Vehicle: / }).click();
+  await expect(sheet.getByRole('textbox', { name: 'Tank (liters)' })).toBeVisible();
+  await scan(page);
+  expect(await smallTargets(page)).toEqual([]);
+});
+
 test('failed load', async ({ page }) => {
   await page.route('**/data/summary/ncr.json', (route) => route.abort());
   await open(page, '/');
@@ -100,13 +121,20 @@ test('failed load', async ({ page }) => {
 for (const [name, prefs] of [['dark', { theme: 'dark' }], ['Filipino', { lang: 'fil' }]] as const) {
   test(name, async ({ page }) => {
     test.slow();
-    for (const path of ['/', '/?tab=basket', '/?tab=fuel', '/?tab=gadgets', '/settings']) {
+    for (const path of ['/', '/?tab=map', '/?tab=basket', '/?tab=fuel', '/?tab=gadgets', '/settings']) {
       await open(page, path, prefs);
       await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
       await check(page);
     }
   });
 }
+
+test('wide screen: list beside the map', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, '/?tab=map');
+  await expect(page.getByRole('button', { name: /^Petron, Kalayaan/ })).toBeVisible();
+  await check(page);
+});
 
 test('wide screen: sidebar and two columns', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });

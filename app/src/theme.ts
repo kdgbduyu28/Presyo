@@ -75,6 +75,7 @@ export const WIDE = 1024;
 
 export const TAB_LABELS: Record<string, string> = {
   today: 'Today',
+  map: 'Map',
   basket: 'Basket',
   compare: 'Compare',
   fruits: 'Fruits',

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { type OriginPref, pickVariant } from '../lib/basket';
+import { BASKET_ITEMS, type OriginPref, pickVariant } from '../lib/basket';
 import { LatestFile, SeriesFile, SeriesItem, SummaryFile, useJson } from '../lib/data';
 import { change, lastTwo, peso, pesoPrice, periodLabel, Price, soldInTrays, TRAY, UNIT_LABEL, value } from '../lib/format';
 import { activeMarkets, foodSource, km, Market, nearestMarkets, Place, PlacesFile } from '../lib/places';
@@ -15,7 +15,7 @@ import { itemName } from '../i18n/items';
 import { C, themed } from '../theme';
 import { AlertControl } from './AlertControl';
 import { Chart } from './Chart';
-import { Card, Chips, Delta, LoadFailed, Loading, Notice, PriceRow, SectionTitle, ShareButton, StarButton } from './bits';
+import { Card, Chips, Delta, LoadFailed, Loading, MapButton, Notice, PriceRow, SectionTitle, ShareButton, StarButton } from './bits';
 import { MarketMap } from './MarketMap';
 import { ShareImageButton } from './ShareImage';
 import { Sheet } from './Sheet';
@@ -23,7 +23,11 @@ import { Sheet } from './Sheet';
 const RECENT = 30; // periods shown in row sparklines
 
 /** Item to open once the list has loaded (from a notification). */
-type OpenItem = { openItem?: string | null; onOpened?: () => void };
+type OpenItem = {
+  openItem?: string | null; onOpened?: () => void;
+  /** shows an item at every market on the Map tab */
+  onMap?: (item: string) => void;
+};
 
 export function FoodView({ cat, place, spot, places, markets, ...opening }: {
   cat: string; place: Place; spot: Spot; places: PlacesFile; markets: Market[];
@@ -123,7 +127,7 @@ function preferred(items: SeriesItem[], key: string, origin: OriginPref): Series
   return rows.length ? pickVariant<Row>({ ...rows[0], variants: rows.slice(1) }, origin).it : null;
 }
 
-function ItemList({ file, cat, area, sourceLine, cadence, emptyHint, compare, openItem, onOpened }: {
+function ItemList({ file, cat, area, sourceLine, cadence, emptyHint, compare, openItem, onOpened, onMap }: {
   file: SeriesFile;
   cat: string;
   /** whose averages Today and the alerts use here: 'ncr' or a PSA area code */
@@ -191,7 +195,7 @@ function ItemList({ file, cat, area, sourceLine, cadence, emptyHint, compare, op
       </Card>
       <Text style={s.source}>{sourceLine}</Text>
       <Sheet open={open != null} onClose={() => setOpen(null)} title={open ? titleOf(open) : ''}>
-        {open ? <ItemDetail item={open} periods={file.periods} area={area} cadence={cadence} compare={compare} where={sourceLine} /> : null}
+        {open ? <ItemDetail item={open} periods={file.periods} area={area} cadence={cadence} compare={compare} where={sourceLine} onMap={onMap} /> : null}
       </Sheet>
     </View>
   );
@@ -208,10 +212,11 @@ const RANGES = [
   { id: 'all', label: 'All', days: 0 },
 ] as const;
 
-export function ItemDetail({ item, periods, area, cadence, compare, where }: {
+export function ItemDetail({ item, periods, area, cadence, compare, where, onMap }: {
   item: SeriesItem; periods: string[]; area: string; cadence: 'day' | 'month'; compare?: { spot: Spot; markets: Market[] };
   /** source line for the share image */
   where?: string;
+  onMap?: (item: string) => void;
 }) {
   const { last, prev, lastIdx } = lastTwo(item.s);
   const [range, setRange] = useState<(typeof RANGES)[number]['id']>(cadence === 'day' ? '3M' : 'all');
@@ -271,6 +276,9 @@ export function ItemDetail({ item, periods, area, cadence, compare, where }: {
         </View>
       ) : null}
       {compare && item.key ? <NearbyMarkets item={item} {...compare} /> : null}
+      {onMap && area === 'ncr' && BASKET_ITEMS.some((b) => b.key === item.key) ? (
+        <MapButton onPress={() => onMap(item.key!)} style={{ marginHorizontal: 0, marginTop: 14, marginBottom: 0 }} />
+      ) : null}
       <View style={s.shares}>
         <ShareImageButton text={shareText} card={{
           title: titleOf(item), price: pesoPrice(item.s[lastIdx] ?? null), unit: UNIT_LABEL[item.unit] ?? '',

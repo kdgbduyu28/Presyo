@@ -11,7 +11,7 @@ import { fuelArea, Place, PlacesFile } from '../lib/places';
 import { t } from '../i18n';
 import { C, themed } from '../theme';
 import { Chart } from './Chart';
-import { Card, Columns, Delta, LoadFailed, Loading, Notice, PriceRow, SectionTitle } from './bits';
+import { Card, Columns, Delta, LoadFailed, Loading, MapButton, Notice, PriceRow, SectionTitle } from './bits';
 import { AdjustmentBanner, LpgSection, TripCost, useLatestAdjustment } from './FuelExtras';
 import { Sheet } from './Sheet';
 
@@ -25,7 +25,9 @@ const PRODUCTS: [key: string, label: string, hint: string][] = [
   ['fuel_kerosene', 'Kerosene', 'Gaas'],
 ];
 
-export function FuelView({ place, spot, places, wide }: { place: Place; spot: Spot; places: PlacesFile; wide?: boolean }) {
+export function FuelView({ place, spot, places, wide, onMap }: {
+  place: Place; spot: Spot; places: PlacesFile; wide?: boolean; onMap: (layer: 'fuel' | 'lpg') => void;
+}) {
   const area = useMemo(() => fuelArea(places.rows, place, spot.lat, spot.lng), [places, place, spot]);
   const file = useJson<FuelFile>(area ? `fuel/${area.place.code}.json` : null);
   const [open, setOpen] = useState<string | null>(null);
@@ -81,6 +83,7 @@ export function FuelView({ place, spot, places, wide }: { place: Place; spot: Sp
           />
         ))}
       </Card>
+      <MapButton onPress={() => onMap('fuel')} />
       <Text style={s.source}>
         {name} · {t('DOE weekly retail pump price monitoring. Prices change every Tuesday.')}
       </Text>
@@ -89,7 +92,7 @@ export function FuelView({ place, spot, places, wide }: { place: Place; spot: Sp
 
   return (
     <>
-      <Columns wide={wide} left={left} right={<LpgSection place={place} spot={spot} places={places} />} />
+      <Columns wide={wide} left={left} right={<LpgSection place={place} spot={spot} places={places} onMap={() => onMap('lpg')} />} />
 
       <Sheet open={sel != null} onClose={() => setOpen(null)} title={sel ? t(sel.label) : undefined}>
         {sel ? (

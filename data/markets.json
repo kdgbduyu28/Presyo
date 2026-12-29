@@ -18,14 +18,14 @@
   "name": "Balintawak (Cloverleaf) Market",
   "lat": 14.65636,
   "lng": 121.00248,
-  "area": "137502000",
+  "area": "137404000",
   "osm": "Balintawak Market, Balingasa, Balintawak, 1st District, Quezon City, Eastern Manila District, Metro Manila, 1115, Philip"
  },
  "bicutan-market": {
   "name": "Bicutan Market",
   "lat": 14.4861,
   "lng": 121.04587,
-  "area": "137607000",
+  "area": "137604000",
   "osm": "Bicutan Market, Tanyag, San Martin de Porres, Parañaque District 2, Parañaque, Southern Manila District, Metro Manila, 1"
  },
  "cartimar-market": {
@@ -46,7 +46,7 @@
   "name": "Dagonoy Market",
   "lat": 14.57211,
   "lng": 121.00493,
-  "area": "137602000",
+  "area": "133900000",
   "osm": "San Andres Public Market, Dagonoy Street, San Andres Bukid, Fifth District, Manila, Capital District, Metro Manila, 1017"
  },
  "dagonoy-market-farmers-market": {
@@ -58,7 +58,7 @@
   "name": "Farmers Market",
   "lat": 14.6193,
   "lng": 121.05239,
-  "area": "137405000",
+  "area": "137404000",
   "osm": "Farmers' Market, General Araneta Avenue, Araneta City, Socorro, Cubao, 3rd District, Quezon City, Eastern Manila Distric"
  },
  "grace-marketplace": {
@@ -82,7 +82,7 @@
   "name": "Hulong Duhat Public Market",
   "lat": 14.67604,
   "lng": 120.94118,
-  "area": "137503000",
+  "area": "137502000",
   "osm": "Hulong Duhat Public Market, Women's Club Street, Flores, Malabon, Northern Manila District, Metro Manila, 1471, Philippi"
  },
  "kamuning-public-market": {
@@ -123,7 +123,7 @@
   "name": "Mandaluyong Public Market",
   "lat": 14.59159,
   "lng": 121.02517,
-  "area": "137405000",
+  "area": "137401000",
   "osm": "Mandaluyong Public Market, General Kalentong Street, Pag-asa, Mandaluyong, Eastern Manila District, Metro Manila, 1067, "
  },
  "mandaluyong-public-market-ii": {
@@ -168,7 +168,7 @@
   "name": "Murphy Public Market",
   "lat": 14.61558,
   "lng": 121.06235,
-  "area": "137403000",
+  "area": "137404000",
   "osm": "Murphy Public Market, 1st Camarilla Street, San Roque, Cubao, 3rd District, Quezon City, Eastern Manila District, Metro "
  },
  "mutya-ng-pasig-mega-market": {

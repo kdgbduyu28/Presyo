@@ -312,6 +312,14 @@ NCR_BOX = (120.90, 14.35, 121.15, 14.80)  # lng/lat bounds of Metro Manila
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 
 
+def _city_in(address: str, gz: geo.Gazetteer) -> str | None:
+    """The Metro Manila city an OpenStreetMap address names; its last parts are the widest."""
+    for part in reversed(address.split(", ")):
+        if part != "Metro Manila" and (code := gz.lgu(part, regions={NCR})):
+            return code
+    return None
+
+
 def geocode_markets(gz) -> None:
     """Fill lat/lng (+ area) for markets that lack them, via OSM Nominatim.
 
@@ -348,7 +356,7 @@ def geocode_markets(gz) -> None:
                         continue
                 if "market" not in (h.get("name", "") + h.get("type", "") + h.get("category", "")).lower():
                     continue
-                hit = (round(lat, 5), round(lng, 5), city or near["code"], h["display_name"])
+                hit = (round(lat, 5), round(lng, 5), city or _city_in(h["display_name"], gz) or near["code"], h["display_name"])
                 break
             if hit:
                 break

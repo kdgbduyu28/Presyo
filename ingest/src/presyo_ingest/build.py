@@ -8,7 +8,7 @@ import json
 import re
 import shutil
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from . import store
 from .geo import load as load_areas
@@ -315,6 +315,128 @@ def _build_medicine(meta: dict) -> int:
     return _write("medicine.json", body)
 
 
+MAP_CELL = 0.25  # degrees, about 27 km
+MAP_KEYS = ("fuel_ron91", "fuel_ron95", "fuel_ron97", "fuel_ron100", "fuel_diesel", "fuel_diesel_plus")
+
+
+def pricing_area(shop: dict, prices: dict, centres: dict, max_km: float = 20) -> str | None:
+    """The area whose report prices this shop: its own city when DOE lists the
+    brand there, else the nearest one that does."""
+    from .sources.osm import km
+
+    brand = shop["brand"]
+    listed = {a for a, v in prices.items() if any(brand in by for by in v["p"].values())} if brand else set()
+    if shop["city"] in listed:
+        return shop["city"]
+    near = [(km(shop["lat"], shop["lng"], *centres[a]), a) for a in listed if a in centres]
+    best = min(near, default=None)
+    return best[1] if best and best[0] <= max_km else None
+
+
+def _latest_prices(reports: dict, max_age: int, key_of) -> dict:
+    """{area: {start, end, p: {key: {brand: price}}}} from each area's last report,
+    leaving out areas not reported for `max_age` days."""
+    from datetime import date
+
+    newest = max((end for r in reports.values() for _, end in r), default=None)
+    out = {}
+    for area, by_period in reports.items():
+        start, end = max(by_period)
+        if (date.fromisoformat(newest) - date.fromisoformat(end)).days > max_age:
+            continue
+        p: dict = defaultdict(dict)
+        for r in by_period[(start, end)]:
+            if key_of(r):
+                p[key_of(r)][r.get("brand") or "*"] = _price(r)
+        if p:
+            out[area] = {"start": start, "end": end, "p": p}
+    return out
+
+
+def _brand_key(name: str) -> str:
+    return "".join(c for c in name.lower() if c.isalnum())
+
+
+def apply_changes(prices: dict, notices: list[dict], today: str) -> None:
+    """Moves each area's fuel prices by the changes the oil companies announced for the weeks
+    after its report, and notes the last week counted as `to`. Stops at a week without a notice.
+    Checked on 13,896 brand prices, Oct-Dec 2026: typically 0.35 off the next report instead of 2.40."""
+    import statistics
+    from datetime import date, timedelta
+
+    weeks: dict = {}
+    for d in notices:
+        if not d["rows"] or d["doc"].get("status", "ok") != "ok":
+            continue
+        by: dict = defaultdict(dict)
+        for r in d["rows"]:
+            by[r["key"].removeprefix("adj_")][_brand_key(r["brand"])] = r["price"]
+        weeks[d["doc"]["period_start"]] = (d["doc"]["period_end"], by)
+    for area in prices.values():
+        p = area["p"]
+        start = area["start"]
+        while (start := (date.fromisoformat(start) + timedelta(days=7)).isoformat()) in weeks and start <= today:
+            end, by = weeks[start]
+            moved = {}
+            for key, brands in p.items():
+                change = by.get("diesel" if "diesel" in key else "gasoline")
+                if not change:
+                    break
+                usual = statistics.median(change.values())
+                moved[key] = {}
+                for brand, was in brands.items():
+                    d = change.get(_brand_key(brand), usual)
+                    moved[key][brand] = ([round(x + d, 2) for x in was] if isinstance(was, list) else round(was + d, 2))
+            if len(moved) < len(p):
+                break
+            p = moved
+            area["p"], area["to"] = p, end
+
+
+def _build_map(fuel: dict, lpg: dict, areas: list[dict], meta: dict) -> int:
+    """map/index.json + one file of fuel stations per map cell + map/lpg.json: each
+    with the shops and the latest prices of the areas that price them."""
+    import statistics
+    from math import floor
+
+    from .sources.osm import SHOPS
+
+    if not SHOPS.exists():
+        return 0
+    shops = json.loads(SHOPS.read_text())
+    centres = {a["code"]: (a["lat"], a["lng"]) for a in areas if a.get("lat") is not None}
+
+    def mid(p):
+        return p if not isinstance(p, list) else (p[0] + p[1]) / 2
+
+    fuel_prices = _latest_prices(fuel, 35, lambda r: r["key"] if r["key"] in MAP_KEYS else None)
+    manila = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
+    apply_changes(fuel_prices, store.read_all("doe_adjust"), manila)
+    lpg_prices = _latest_prices(lpg, 100, lambda r: "lpg_11kg")
+    for v in lpg_prices.values():  # "*": what a shop of no particular brand would ask
+        by = v["p"]["lpg_11kg"]
+        by.setdefault("*", round(statistics.median(mid(p) for p in by.values()), 2))
+
+    def body(rows: list[dict], prices: dict) -> dict:
+        used, out = {}, []
+        for s in rows:
+            area = pricing_area(s, prices, centres)
+            if area:
+                used[area] = prices[area]
+            out.append([s["id"], s["name"], s["brand"], s["lat"], s["lng"], s["city"], area,
+                        *([s["street"]] if s.get("street") else [])])
+        return {"areas": used, "shops": out}
+
+    cells: dict = defaultdict(list)
+    for s in shops["fuel"]:
+        cells[f"{floor(s['lat'] / MAP_CELL)}_{floor(s['lng'] / MAP_CELL)}"].append(s)
+    total = sum(_write(f"map/fuel/{c}.json", body(rows, fuel_prices)) for c, rows in cells.items())
+    total += _write("map/lpg.json", body(shops["lpg"], lpg_prices))
+    total += _write("map/index.json", {"checked": shops["checked"], "cell": MAP_CELL, "fuel": sorted(cells)})
+    meta["sources"]["osm_shops"] = {"latest": shops["checked"]}
+    return total
+
+
 def build() -> None:
     if APP_DATA.exists():
         shutil.rmtree(APP_DATA)
@@ -518,6 +640,9 @@ def build() -> None:
                                              "url": srp[-1]["doc"]["url"],
                                              "sections": [{"name": k, "items": v} for k, v in sections.items()]})
         meta["sources"]["dti_srp"] = {"latest": srp[-1]["doc"]["period_start"]}
+
+    # ---- price map: fuel stations and LPG shops with the prices that apply to them
+    total += _build_map(fuel, lpg, areas, meta)
 
     # ---- places: everything the app needs to pick a location on-device
     lgus = [a for a in areas if a["level"] in ("city", "municipality") and a["lat"] is not None]

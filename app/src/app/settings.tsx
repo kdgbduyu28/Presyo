@@ -8,6 +8,7 @@ import { PushAlerts } from '../components/PushAlerts';
 import { heading, linkTo, pressedButton, useFocusOnMount } from '../lib/a11y';
 import { Market, Meta, useJson } from '../lib/data';
 import { parseAmount, periodLabel } from '../lib/format';
+import { fuelPatch } from '../lib/garage';
 import { Prefs, usePrefs } from '../lib/prefs';
 import { usePush } from '../lib/push';
 import { t } from '../i18n';
@@ -15,7 +16,7 @@ import { C, MAX_WIDTH, R, tabLabel, themed } from '../theme';
 
 const CONTACT_EMAIL = 'timothyborja28@gmail.com';
 
-const TAB_IDS = ['today', 'basket', 'compare', 'rice', 'fuel', 'meat', 'vegetables', 'seafood', 'fruits', 'pantry', 'grocery', 'power',
+const TAB_IDS = ['today', 'map', 'basket', 'compare', 'rice', 'fuel', 'meat', 'vegetables', 'seafood', 'fruits', 'pantry', 'grocery', 'power',
   'water', 'fares', 'forex', 'gadgets', 'medicine'];
 
 const FUELS: [string, string][] = [
@@ -34,7 +35,7 @@ const SOURCE_LABEL: Record<string, string> = {
   doe_north_luzon: 'DOE pump prices: North Luzon', doe_visayas: 'DOE pump prices: Visayas',
   doe_mindanao: 'DOE pump prices: Mindanao', doe_lpg: 'DOE LPG', doe_power: 'DOE electricity rates',
   dti_srp: 'DTI suggested retail prices', meralco_bills: 'Meralco bills', bsp_forex: 'BSP exchange rates',
-  gadgets: 'Gadget store prices',
+  gadgets: 'Gadget store prices', osm_shops: 'Fuel stations and LPG shops (OpenStreetMap)',
   doh_dpri: 'DOH medicine prices',
   water_table: 'Water rates (checked)', fares_table: 'Jeepney & bus fares (checked)',
 };
@@ -113,9 +114,9 @@ export default function Settings() {
           </Section>
 
           <Section title={t('Fuel')} hint={t('Your fuel shows first on Today; mileage fills the trip calculator.')}>
-            <Chips value={prefs.fuel} options={FUELS} onChange={(fuel) => set({ fuel })} />
+            <Chips value={prefs.fuel} options={FUELS} onChange={(fuel) => set((p) => fuelPatch(p, { fuel }))} />
             <Row label={t('Mileage (km per liter)')}>
-              <NumberField label={t('Mileage (km per liter)')} value={prefs.kmpl} onChange={(kmpl) => set({ kmpl })} />
+              <NumberField label={t('Mileage (km per liter)')} value={prefs.kmpl} onChange={(kmpl) => set((p) => fuelPatch(p, { kmpl }))} />
             </Row>
           </Section>
 
@@ -175,8 +176,8 @@ export default function Settings() {
             </Pressable>
             <Text style={s.hint}>
               {push.status === 'on'
-                ? t('Removes your location, starred items, basket, settings and offline copy from this device, and turns off notifications, which deletes your alerts from our server.')
-                : t('Removes your location, starred items, basket, settings and offline copy from this device. Nothing is stored anywhere else.')}
+                ? t('Removes your location, starred items, basket, vehicles, saved prices, settings and offline copy from this device, and turns off notifications, which deletes your alerts from our server.')
+                : t('Removes your location, starred items, basket, vehicles, saved prices, settings and offline copy from this device. Nothing is stored anywhere else.')}
             </Text>
           </Section>
 

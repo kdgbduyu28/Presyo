@@ -19,12 +19,13 @@ import { Card, Columns, LoadFailed, Loading, Notice, PriceRow, SectionTitle } fr
 import { AdjustmentBanner, useLatestAdjustment, useLpg } from './FuelExtras';
 import { Search } from './Search';
 import { TodayGadgets } from './TodayGadgets';
+import { TodayStation } from './TodayStation';
 
 const GROUPS = ['rice', 'meat', 'seafood', 'vegetables', 'fruits', 'pantry'] as const;
 
 /** The home tab: headline prices for where you are, in one screen. */
-export function TodayView({ place, spot, places, markets, onOpenTab, wide }: {
-  place: Place; spot: Spot; places: PlacesFile; markets: Market[]; onOpenTab: (tab: string) => void; wide?: boolean;
+export function TodayView({ place, spot, places, markets, onOpenTab, onMap, wide }: {
+  place: Place; spot: Spot; places: PlacesFile; markets: Market[]; onOpenTab: (tab: string) => void; onMap: () => void; wide?: boolean;
 }) {
   const { prefs } = usePrefs();
   const source = foodSource(place, places.psa);
@@ -83,6 +84,7 @@ export function TodayView({ place, spot, places, markets, onOpenTab, wide }: {
               <PriceRow key={f.key} title={f.label} subtitle={[fuel.where, fuel.asOf].filter(Boolean).join(' · ')} price={f.price} unit="L"
                 last={f.price} prev={f.prev} onPress={() => onOpenTab('fuel')} />
             ))}
+            <TodayStation spot={spot} onMap={onMap} />
             {lpg ? (
               <PriceRow
                 title={lpgBrand ? `LPG, 11 kg · ${lpgBrand.brand}` : t('LPG, 11 kg tank')}

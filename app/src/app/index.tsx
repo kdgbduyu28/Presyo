@@ -13,6 +13,7 @@ import { FuelView } from '../components/FuelView';
 import { GadgetsView } from '../components/GadgetsView';
 import { GroceryView } from '../components/GroceryView';
 import { LocationPicker } from '../components/LocationPicker';
+import { MapStart, MapView } from '../components/MapView';
 import { MedicineView } from '../components/MedicineView';
 import { PowerView } from '../components/PowerView';
 import { Sheet } from '../components/Sheet';
@@ -30,7 +31,7 @@ import { usePush } from '../lib/push';
 import { t } from '../i18n';
 import { C, MAX_WIDTH, R, tabLabel, themed, WIDE } from '../theme';
 
-const TABS = ['today', 'basket', 'compare', 'rice', 'fuel', 'meat', 'vegetables', 'seafood', 'fruits', 'pantry', 'grocery', 'power',
+const TABS = ['today', 'map', 'basket', 'compare', 'rice', 'fuel', 'meat', 'vegetables', 'seafood', 'fruits', 'pantry', 'grocery', 'power',
   'water', 'fares', 'forex', 'gadgets', 'medicine'] as const;
 type Tab = (typeof TABS)[number];
 
@@ -61,8 +62,15 @@ export default function Home() {
   const scroller = useRef<ScrollView>(null);
   const openTab = (id: string) => {
     lastTab = id as Tab;
+    if (id !== 'map') setMapStart(null);
     setTab(id as Tab);
     scroller.current?.scrollTo({ y: 0, animated: false });
+  };
+  // "See on map" in another tab
+  const [mapStart, setMapStart] = useState<MapStart | null>(null);
+  const openMap = (to: MapStart) => {
+    setMapStart(to);
+    openTab('map');
   };
   const [picking, setPicking] = useState(false);
   const places = useJson<PlacesFile>('places.json');
@@ -96,12 +104,14 @@ export default function Home() {
 
   const ready = places.data && markets.data && spot !== undefined;
 
-  const content = ready && spot && here ? (
+  const content = ready && spot && here ? tab === 'map' ? (
+    <MapView place={here} spot={spot} places={places.data!} markets={markets.data!} wide={wide} start={mapStart} onSpot={setSpot} />
+  ) : (
     <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: wide ? 16 : 0 }}>
       {tab === 'today' ? (
-        <TodayView place={here} spot={spot} places={places.data!} markets={markets.data!} onOpenTab={openTab} wide={wide} />
+        <TodayView place={here} spot={spot} places={places.data!} markets={markets.data!} onOpenTab={openTab} onMap={() => openMap({ layer: 'fuel' })} wide={wide} />
       ) : tab === 'basket' ? (
-        <BasketView place={here} spot={spot} places={places.data!} markets={markets.data!} wide={wide} />
+        <BasketView place={here} spot={spot} places={places.data!} markets={markets.data!} wide={wide} onMap={() => openMap({ layer: 'basket' })} />
       ) : tab === 'compare' ? (
         <CompareView place={here} spot={spot} places={places.data!} />
       ) : tab === 'grocery' ? (
@@ -119,9 +129,10 @@ export default function Home() {
       ) : tab === 'medicine' ? (
         <MedicineView />
       ) : tab === 'fuel' ? (
-        <FuelView place={here} spot={spot} places={places.data!} wide={wide} />
+        <FuelView place={here} spot={spot} places={places.data!} wide={wide} onMap={(layer) => openMap({ layer })} />
       ) : (
-        <FoodView cat={tab} place={here} spot={spot} places={places.data!} markets={markets.data!} openItem={openItem} onOpened={itemOpened} />
+        <FoodView cat={tab} place={here} spot={spot} places={places.data!} markets={markets.data!} openItem={openItem} onOpened={itemOpened}
+          onMap={(item) => openMap({ layer: 'food', item })} />
       )}
       <Text style={s.footer}>
         {t('Data from DA Bantay Presyo, PSA OpenSTAT, DOE (pump prices, LPG, price notices, electricity), DTI (SRP), Meralco, MWSS, LTFRB, BSP (exchange rates), DOH (medicine) and store websites (gadgets)')}
