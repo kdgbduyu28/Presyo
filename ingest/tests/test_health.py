@@ -1,6 +1,9 @@
+import json
+import sys
 from datetime import date
 from pathlib import Path
 
+from presyo_ingest import health, main
 from presyo_ingest.health import BY_HAND, MAX_AGE, report, stale
 
 
@@ -37,3 +40,16 @@ def test_hand_kept_files_exist():
     root = Path(__file__).parents[2]
     assert set(BY_HAND) <= set(MAX_AGE)
     assert all((root / path).is_file() for path in BY_HAND.values())
+
+
+def test_the_command_writes_a_report_only_when_something_is_stale(tmp_path, monkeypatch):
+    monkeypatch.setattr(health, "APP_DATA", tmp_path)
+    out = tmp_path / "stale.md"
+    monkeypatch.setattr(sys, "argv", ["presyo-ingest", "health", "--report", str(out)])
+    meta = tmp_path / "meta.json"
+    meta.write_text(json.dumps({"sources": {"psa": {"latest": date.today().isoformat()}}}))
+    main()
+    assert not out.exists()
+    meta.write_text(json.dumps({"sources": {"psa": {"latest": "2020-01"}}}))
+    main()
+    assert "`psa`" in out.read_text()
