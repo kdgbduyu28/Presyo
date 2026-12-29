@@ -71,14 +71,17 @@ jobs:
         working-directory: ingest
         run: uv run presyo-ingest all
 
+      # These two only report: a problem in them must not hold back new prices.
       - name: Check for stale sources
+        id: health
         if: github.event_name != 'push' || steps.changes.outputs.ingest == 'true'
+        continue-on-error: true
         working-directory: ingest
         run: uv run presyo-ingest health --report "$RUNNER_TEMP/stale.md"
 
-      # Bookkeeping only: a problem here must not hold back new prices.
+      # Skipped when the check itself broke: no report would look like "all current".
       - name: Keep the stale sources issue up to date
-        if: github.event_name != 'push' || steps.changes.outputs.ingest == 'true'
+        if: steps.health.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 2
         env:

@@ -20,6 +20,7 @@
 """
 
 import sys
+from pathlib import Path
 
 
 def main() -> None:
@@ -59,8 +60,6 @@ def main() -> None:
     elif cmd == "build":
         build.build()
     elif cmd == "pages":
-        from pathlib import Path
-
         from . import pages
         from .paths import APP_DATA
 
