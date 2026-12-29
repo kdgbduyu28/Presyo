@@ -64,6 +64,8 @@ on OpenStreetMap tiles, drawn and moved by `SlippyMap.tsx` (no map library). `pr
 - DOE reports a range per brand and city, so a station's price is an **estimate** (`~`), never its own figure. A
   station is priced by its city, else by the nearest monitored area within 20 km that lists the brand. Stations
   without a known brand get none. On 2026-12-28 that covered 98% of stations in Metro Manila, 48% nationwide.
+- When DOE hasn't reported a city lately, its prices are moved by the weekly changes the oil companies announced since
+  (`apply_changes` in `build.py`). On Oct–Dec 2026 reports that brought the typical miss from ₱2.40 to ₱0.35 a liter.
 - Saved prices, fill-ups, favourites (`presyo.map.v1`) and vehicles stay on the device. Nothing is shared.
 - `data/shops.json` is © OpenStreetMap contributors, under the [ODbL](https://opendatacommons.org/licenses/odbl/).
 

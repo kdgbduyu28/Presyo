@@ -32,6 +32,11 @@ describe('shopPrice', () => {
     assert.equal(shopPrice(shop('Petron', 'OLD'), 'fuel_ron91', file.areas, {}, NOW)?.old, true);
   });
 
+  it('counts the changes announced since the report', () => {
+    const areas = { OLD: { ...file.areas.OLD, to: '2026-12-21' } };
+    assert.deepEqual(shopPrice(shop('Petron', 'OLD'), 'fuel_ron91', areas, {}, NOW), { price: 70, kind: 'estimate', at: '2026-12-21', old: false });
+  });
+
   it('uses the price you saved for 10 days, then the estimate again', () => {
     const saved = (at: string) => ({ n1: { fuel_ron91: { p: 65.5, at } } });
     assert.deepEqual(shopPrice(shop('Petron'), 'fuel_ron91', file.areas, saved('2026-12-15'), NOW),

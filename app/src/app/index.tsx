@@ -109,7 +109,7 @@ export default function Home() {
   ) : (
     <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: wide ? 16 : 0 }}>
       {tab === 'today' ? (
-        <TodayView place={here} spot={spot} places={places.data!} markets={markets.data!} onOpenTab={openTab} wide={wide} />
+        <TodayView place={here} spot={spot} places={places.data!} markets={markets.data!} onOpenTab={openTab} onMap={() => openMap({ layer: 'fuel' })} wide={wide} />
       ) : tab === 'basket' ? (
         <BasketView place={here} spot={spot} places={places.data!} markets={markets.data!} wide={wide} onMap={() => openMap({ layer: 'basket' })} />
       ) : tab === 'compare' ? (

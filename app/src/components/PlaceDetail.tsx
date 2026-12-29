@@ -158,6 +158,7 @@ export function ShopDetail({ shop, where, km, product, areas, cities, average, l
         <Text style={s.source}>
           {fuel ? t('Estimates: DOE pump prices for {brand} in {area}, {dates}.', { brand: brandText(shop), area: cities.get(shop.area!) ?? '', dates: rangeLabel(area.start, area.end) })
             : t('Estimates: DOE LPG prices in {area}, {month}.', { area: cities.get(shop.area!) ?? '', month: periodLabel(area.start.slice(0, 7)) })}
+          {area.to ? ` ${t('Includes the price changes announced since, up to {date}.', { date: periodLabel(area.to) })}` : ''}
         </Text>
       ) : null}
 
@@ -268,7 +269,7 @@ export function MarketDetail({ market, where, km, latest, lines, highlight }: {
         <View style={s.fill}>
           <Text style={s.fillTop}>{t('Your Basket list here')}</Text>
           <Text style={s.fillTotal}>{peso(total)}</Text>
-          {missing ? <Text style={s.small}>{t('{n} items have no price here.', { n: missing })}</Text> : null}
+          {missing ? <Text style={s.small}>{t('Items without a price here: {n}', { n: missing })}</Text> : null}
         </View>
       ) : null}
       <Text style={s.h3} {...heading(3)}>{t('Prices')} · {periodLabel(latest.date)}</Text>

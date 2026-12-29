@@ -3,7 +3,7 @@ import { ActivityIndicator, LayoutChangeEvent, Pressable, ScrollView, StyleSheet
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { BASKET_ITEMS, BasketLine, basketTotals, priceAt } from '../lib/basket';
-import { FuelFile, LatestFile, Market, useFiles, useJson } from '../lib/data';
+import { FuelFile, LatestFile, Market, useJson } from '../lib/data';
 import { peso, periodLabel, UNIT_LABEL } from '../lib/format';
 import { FUEL_SHORT, summarizeFuel } from '../lib/fuel';
 import { activeVehicle, MAP_KEY, MapSaved, NOTHING_SAVED, toggleFav, usualFill } from '../lib/garage';
@@ -14,8 +14,9 @@ import { placeName, shortName } from '../lib/names';
 import { compare, Compared, Drive, MapPlace, realCost, SortBy, sortPlaces } from '../lib/nearby';
 import { activeMarkets, fuelArea, km as distance, Place, PlacesFile } from '../lib/places';
 import { usePrefs } from '../lib/prefs';
-import { cellsNear, mergeFiles, shopPrice, ShopFile, ShopIndex, toShop } from '../lib/shops';
+import { shopPrice } from '../lib/shops';
 import { BASKET_KEY, useStored } from '../lib/stored';
+import { useShops } from '../lib/useShops';
 import { t } from '../i18n';
 import { itemName } from '../i18n/items';
 import { C, R, themed } from '../theme';
@@ -89,19 +90,9 @@ export function MapView({ place, spot, places, markets, wide, start, onSpot }: {
   useEffect(() => setFuel(vehicle.fuel), [vehicle.id, vehicle.fuel]);
 
   // ---- data
-  const index = useJson<ShopIndex>(layer === 'fuel' ? 'map/index.json' : null);
-  const paths = useMemo(() => {
-    if (layer === 'lpg') return ['map/lpg.json'];
-    if (layer !== 'fuel' || !index.data) return [];
-    return cellsNear(index.data, centre.lat, centre.lng, radius).map((c) => `map/fuel/${c}.json`);
-  }, [layer, index.data, centre, radius]);
-  const files = useFiles<ShopFile>(paths);
-  const shops = useMemo(() => {
-    const f = mergeFiles(files.data ?? []);
-    return { areas: f.areas, byId: new Map(f.shops.map((r) => [r[0], toShop(r)])) };
-  }, [files.data]);
+  const shops = useShops(isShop ? layer : null, centre, radius);
   const latest = useJson<LatestFile>(isShop ? null : 'da/latest.json');
-  const sources = layer === 'fuel' ? [index, files] : layer === 'lpg' ? [files] : [latest];
+  const sources = isShop ? shops.sources : [latest];
   const loading = sources.some((f) => f.loading);
   const failed = sources.filter((f) => f.error);
 
@@ -129,7 +120,7 @@ export function MapView({ place, spot, places, markets, wide, start, onSpot }: {
     }
     return basketTotals(lines, latest.data.items, active, spot.lat, spot.lng, { maxKm: Infinity, origin: prefs.origin })
       .map((r) => ({ ...at(r.market), price: r.total, missing: r.missing.length }));
-  }, [isShop, layer, shops, product, saved, cities, latest.data, markets, item, lines, spot, prefs.favMarkets, prefs.origin]);
+  }, [isShop, layer, shops.byId, shops.areas, product, saved, cities, latest.data, markets, item, lines, spot, prefs.favMarkets, prefs.origin]);
 
   // ---- comparison
   const { list, average } = useMemo(() => compare(all, centre, radius, spot), [all, centre, radius, spot]);

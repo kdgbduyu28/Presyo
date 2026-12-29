@@ -168,6 +168,13 @@ test('markets, the basket and LPG', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Aling Nena LPG, .*₱1,100, estimate/ }).first()).toBeVisible();
 });
 
+test('Today shows the cheapest station nearby, which opens the map', async ({ page }) => {
+  await open(page, '/');
+  await page.getByRole('button', { name: /^Cheapest close by: EcoOil, RON 91 · 2\.\d km · estimate/ }).click();
+  await expect(map(page)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Fuel: RON 91/ })).toBeVisible();
+});
+
 test('"See on map" opens the right layer', async ({ page }) => {
   await open(page, '/?tab=rice');
   await page.getByRole('button', { name: /^Well Milled Rice, Local/ }).click();

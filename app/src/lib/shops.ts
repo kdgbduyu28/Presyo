@@ -14,8 +14,9 @@ export type ShopRow = [
   street?: string,
 ];
 
-/** One area's latest report: product -> brand -> price. */
-export type AreaPrices = { start: string; end: string; p: Record<string, Record<string, Price>> };
+/** One area's latest report: product -> brand -> price. `to`: the prices include the changes
+ *  the oil companies announced after the report, up to this day. */
+export type AreaPrices = { start: string; end: string; to?: string; p: Record<string, Record<string, Price>> };
 export type ShopFile = { areas: Record<string, AreaPrices>; shops: ShopRow[] };
 export type ShopIndex = { checked: string; cell: number; fuel: string[] };
 
@@ -36,7 +37,7 @@ export const FRESH_DAYS = 10;
 export type ShopPrice = {
   price: number;
   kind: 'mine' | 'estimate';
-  /** the day it was saved, or the last day of DOE's week */
+  /** the day it was saved, or the last day the estimate covers */
   at: string;
   /** DOE's range for the brand, when it is one */
   range?: [number, number];
@@ -59,7 +60,7 @@ export function estimate(shop: Shop, key: string, areas: ShopFile['areas'], now?
   const mid = value(p);
   if (!area || mid == null) return null;
   return {
-    price: Math.round(mid * 100) / 100, kind: 'estimate', at: area.end, old: daysAgo(area.end, now) > FRESH_DAYS,
+    price: Math.round(mid * 100) / 100, kind: 'estimate', at: area.to ?? area.end, old: daysAgo(area.to ?? area.end, now) > FRESH_DAYS,
     ...(Array.isArray(p) && p[0] !== p[1] ? { range: p } : {}),
   };
 }

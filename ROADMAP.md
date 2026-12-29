@@ -45,8 +45,8 @@ Planned work, roughly in priority order. Done items move to the changelog / git 
   `docs/push-alerts.md`. Opt-in Web Push, no account: Pages Functions + D1, checked after each deploy with
   the same code as Today's banner (`src/lib/alerts.ts`). Next: the Android APK (needs FCM), fuel and LPG targets.
 - **Price map**: built 2026-12-28 (fuel, market food, Basket, LPG; saved prices on the device only). Next: prices
-  shared between users (needs a server, spam checks and enough people), gadget store branches, prices adjusted by
-  DOE's weekly change notice until the new report is out.
+  shared between users (needs a server, spam checks and enough people), gadget store branches. Older reports are moved by the
+  weekly change notices since 2026-12-29.
 - **Market map**: done 2026-11-02 for the Basket (Metro Manila): your list's total on a pin at each nearby DA
   market, cheapest in green, on OpenStreetMap tiles placed by hand (`src/lib/map.ts`, no map library).
   Item details show the same map for the item's "Within 8 km" markets. Overlapping labels are nudged apart
