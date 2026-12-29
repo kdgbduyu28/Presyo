@@ -1,0 +1,222 @@
+{
+ "note": "Hand-maintained: every operator publishes its fare matrix as an image. Typed in from the matrices at each line's source, checked for symmetry; the discount rounding matches LRTA's 2026 discounted matrix (stored value to the centavo, single journey rounded up) and MRT-3's student/senior/PWD matrix (rounded down) cell by cell. LRMC publishes no discounted LRT-1 matrix, so there is no round for it. MRT-3 prints one undated regular matrix (PDF of 2026-01-19, on the site 2026-04-10) without splitting it by ticket. Fares list each station's fares to the stations after it.",
+ "checked": "2026-12-28",
+ "discount": {
+  "pct": 50,
+  "who": "Students, senior citizens and persons with disabilities",
+  "students_since": "2025-06-20",
+  "seniors_pwd_since": "2025-07-16",
+  "sources": [
+   "https://www.dotrmrt3.gov.ph/news/do-tr-rolls-out-pbbm-s-50-student-discount-starting-june-20",
+   "https://www.dotrmrt3.gov.ph/news/pbbm-raises-fare-discount-for-pw-ds-senior-citizens-to-50-in-all-train-lines-including-mrt-3"
+  ]
+ },
+ "lines": [
+  {
+   "id": "lrt1",
+   "name": "LRT-1",
+   "operator": "LRMC",
+   "effective": "2025-04-02",
+   "source": "https://lrmc.ph/our-business-featured/fare-matrix/",
+   "discount_source": "https://lrmc.ph/2025/08/13/lrmc-simplifies-discounted-lrt-1-fares-for-students-senior-citizens-and-pwds/",
+   "stations": [
+    "Dr. Santos",
+    "Ninoy Aquino Avenue",
+    "PITX",
+    "MIA Road",
+    "Redemptorist-Aseana",
+    "Baclaran",
+    "EDSA",
+    "Libertad",
+    "Gil Puyat",
+    "Vito Cruz",
+    "Quirino",
+    "Pedro Gil",
+    "UN Avenue",
+    "Central",
+    "Carriedo",
+    "D. Jose",
+    "Bambang",
+    "Tayuman",
+    "Blumentritt",
+    "Abad Santos",
+    "R. Papa",
+    "5th Avenue",
+    "Monumento",
+    "Balintawak",
+    "Fernando Poe Jr."
+   ],
+   "tickets": [
+    {
+     "id": "stored",
+     "fares": [
+      [19, 20, 22, 23, 26, 27, 28, 29, 31, 32, 33, 34, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 49, 52],
+      [18, 20, 21, 23, 24, 26, 27, 28, 29, 31, 32, 33, 35, 36, 36, 37, 38, 40, 41, 42, 44, 47, 50],
+      [18, 19, 22, 22, 24, 25, 27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 42, 45, 48],
+      [17, 20, 20, 22, 23, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 43, 46],
+      [18, 19, 21, 22, 23, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 42, 45],
+      [17, 19, 20, 21, 22, 24, 25, 27, 28, 29, 30, 30, 31, 33, 34, 35, 37, 40, 43],
+      [18, 19, 20, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 39, 42],
+      [17, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 34, 38, 40],
+      [18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 32, 33, 37, 39],
+      [17, 19, 20, 22, 23, 24, 25, 25, 26, 28, 29, 30, 32, 35, 38],
+      [17, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 31, 34, 37],
+      [17, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 33, 35],
+      [18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 32, 34],
+      [17, 18, 19, 20, 21, 23, 23, 25, 27, 30, 33],
+      [17, 18, 19, 20, 21, 22, 24, 25, 29, 31],
+      [17, 18, 19, 20, 21, 23, 24, 28, 30],
+      [17, 18, 20, 20, 22, 23, 27, 30],
+      [17, 19, 20, 21, 23, 26, 29],
+      [18, 19, 20, 22, 25, 28],
+      [17, 19, 20, 24, 26],
+      [18, 19, 23, 25],
+      [18, 21, 24],
+      [20, 22],
+      [19]
+     ]
+    },
+    {
+     "id": "single",
+     "fares": [
+      [20, 20, 25, 25, 30, 30, 30, 30, 35, 35, 35, 35, 40, 40, 40, 40, 40, 45, 45, 45, 45, 50, 50, 55],
+      [20, 20, 25, 25, 25, 30, 30, 30, 30, 35, 35, 35, 35, 40, 40, 40, 40, 40, 45, 45, 45, 50, 50],
+      [20, 20, 25, 25, 25, 25, 30, 30, 30, 30, 35, 35, 35, 35, 40, 40, 40, 40, 40, 45, 45, 50],
+      [20, 20, 20, 25, 25, 25, 30, 30, 30, 30, 35, 35, 35, 35, 35, 40, 40, 40, 40, 45, 50],
+      [20, 20, 25, 25, 25, 25, 30, 30, 30, 30, 35, 35, 35, 35, 35, 40, 40, 40, 45, 45],
+      [20, 20, 20, 25, 25, 25, 25, 30, 30, 30, 30, 30, 35, 35, 35, 35, 40, 40, 45],
+      [20, 20, 20, 25, 25, 25, 30, 30, 30, 30, 30, 35, 35, 35, 35, 40, 40, 45],
+      [20, 20, 20, 25, 25, 25, 25, 30, 30, 30, 30, 30, 35, 35, 35, 40, 40],
+      [20, 20, 20, 25, 25, 25, 25, 30, 30, 30, 30, 30, 35, 35, 40, 40],
+      [20, 20, 20, 25, 25, 25, 25, 25, 30, 30, 30, 30, 35, 35, 40],
+      [20, 20, 20, 25, 25, 25, 25, 25, 30, 30, 30, 35, 35, 40],
+      [20, 20, 20, 25, 25, 25, 25, 25, 30, 30, 30, 35, 35],
+      [20, 20, 20, 25, 25, 25, 25, 25, 30, 30, 35, 35],
+      [20, 20, 20, 20, 25, 25, 25, 25, 30, 30, 35],
+      [20, 20, 20, 20, 25, 25, 25, 25, 30, 35],
+      [20, 20, 20, 20, 25, 25, 25, 30, 30],
+      [20, 20, 20, 20, 25, 25, 30, 30],
+      [20, 20, 20, 25, 25, 30, 30],
+      [20, 20, 20, 25, 25, 30],
+      [20, 20, 20, 25, 30],
+      [20, 20, 25, 25],
+      [20, 25, 25],
+      [20, 25],
+      [20]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lrt2",
+   "name": "LRT-2",
+   "operator": "LRTA",
+   "effective": "2023-08-02",
+   "source": "https://www.lrta.gov.ph/tickets-and-fares/",
+   "everyone": {
+    "pct": 50,
+    "since": "2026-03-23",
+    "source": "https://www.lrta.gov.ph/tickets-and-fares/"
+   },
+   "stations": [
+    "Recto",
+    "Legarda",
+    "Pureza",
+    "V. Mapa",
+    "J. Ruiz",
+    "Gilmore",
+    "Betty Go",
+    "Cubao",
+    "Anonas",
+    "Katipunan",
+    "Santolan",
+    "Marikina",
+    "Antipolo"
+   ],
+   "tickets": [
+    {
+     "id": "stored",
+     "round": "none",
+     "fares": [
+      [15, 16, 18, 19, 21, 22, 23, 25, 26, 28, 31, 33],
+      [15, 17, 18, 19, 21, 22, 24, 25, 27, 29, 32],
+      [15, 16, 18, 19, 20, 22, 23, 26, 28, 30],
+      [15, 16, 17, 19, 20, 22, 24, 26, 29],
+      [14, 16, 17, 19, 20, 22, 24, 27],
+      [15, 16, 18, 19, 21, 23, 26],
+      [15, 16, 18, 20, 22, 25],
+      [15, 16, 19, 21, 23],
+      [14, 17, 19, 22],
+      [16, 18, 21],
+      [15, 18],
+      [16]
+     ]
+    },
+    {
+     "id": "single",
+     "round": "up",
+     "fares": [
+      [15, 20, 20, 20, 25, 25, 25, 25, 30, 30, 35, 35],
+      [15, 20, 20, 20, 25, 25, 25, 25, 30, 30, 35],
+      [15, 20, 20, 20, 20, 25, 25, 30, 30, 30],
+      [15, 20, 20, 20, 20, 25, 25, 30, 30],
+      [15, 20, 20, 20, 20, 25, 25, 30],
+      [15, 20, 20, 20, 25, 25, 30],
+      [15, 20, 20, 20, 25, 25],
+      [15, 20, 20, 25, 25],
+      [15, 20, 20, 25],
+      [20, 20, 25],
+      [15, 20],
+      [20]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mrt3",
+   "name": "MRT-3",
+   "operator": "DOTr MRT-3",
+   "source": "https://www.dotrmrt3.gov.ph/citizens-charter",
+   "everyone": {
+    "pct": 50,
+    "since": "2026-03-23",
+    "source": "https://www.lrta.gov.ph/tickets-and-fares/"
+   },
+   "stations": [
+    "North Avenue",
+    "Quezon Avenue",
+    "GMA Kamuning",
+    "Araneta-Cubao",
+    "Santolan-Annapolis",
+    "Ortigas",
+    "Shaw Boulevard",
+    "Boni",
+    "Guadalupe",
+    "Buendia",
+    "Ayala",
+    "Magallanes",
+    "Taft Avenue"
+   ],
+   "tickets": [
+    {
+     "id": "any",
+     "round": "down",
+     "fares": [
+      [13, 13, 16, 16, 20, 20, 20, 24, 24, 24, 28, 28],
+      [13, 13, 16, 16, 20, 20, 20, 24, 24, 24, 28],
+      [13, 13, 16, 16, 20, 20, 20, 24, 24, 24],
+      [13, 13, 16, 16, 20, 20, 20, 24, 24],
+      [13, 13, 16, 16, 20, 20, 20, 24],
+      [13, 13, 16, 16, 20, 20, 20],
+      [13, 13, 16, 16, 20, 20],
+      [13, 13, 16, 16, 20],
+      [13, 13, 16, 16],
+      [13, 13, 16],
+      [13, 13],
+      [13]
+     ]
+    }
+   ]
+  }
+ ]
+}

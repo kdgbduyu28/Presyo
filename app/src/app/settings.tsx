@@ -38,6 +38,7 @@ const SOURCE_LABEL: Record<string, string> = {
   gadgets: 'Gadget store prices', osm_shops: 'Fuel stations and LPG shops (OpenStreetMap)',
   doh_dpri: 'DOH medicine prices',
   water_table: 'Water rates (checked)', fares_table: 'Jeepney & bus fares (checked)',
+  rail_table: 'LRT & MRT fares (checked)', utilities_table: 'Electric utility rates (checked)',
 };
 
 export default function Settings() {

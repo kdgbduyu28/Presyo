@@ -98,7 +98,7 @@ export type { Market, PlacesFile };
 
 // Files the home screen needs, kept on the device so the app still opens
 // (with the last prices) without a connection. Small files only.
-const OFFLINE = /^(places|markets|meta|forex|water|fares)\.json$|^(summary|fuel|lpg|power)\/|^da\/latest\.json$|^grocery\/|^gadgets\/index\.json$|^medicine\.json$/;
+const OFFLINE = /^(places|markets|meta|forex|water|fares|rail)\.json$|^(summary|fuel|lpg|power)\/|^da\/latest\.json$|^grocery\/|^gadgets\/index\.json$|^medicine\.json$/;
 const OFFLINE_MAX = 250_000;
 
 const loader = createLoader({

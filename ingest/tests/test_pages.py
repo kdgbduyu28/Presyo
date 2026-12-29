@@ -70,6 +70,7 @@ def data(tmp_path):
         {"start": "2026-09-01", "end": "2026-09-30", "rows": [{"brand": "Gasul", "p": 1291.0}]}]})
     put(root, "power/130000000.json", {"periods": ["2026-08", "2026-09"],
                                        "utilities": [{"id": "MERALCO", "type": "PIOU", "s": [14.0, 15.0]}]})
+    put(root, "power/utilities.json", {"checked": "2026-09-20", "utilities": []})  # not a region: no page
     put(root, "grocery/srp.json", {"effective": "2026-05-11", "url": "", "sections": [
         {"name": "Sardines", "items": [{"item": "Saba", "size": "155g", "srp": 21.5}]}]})
     model = {"cat": "phones", "make": "Apple", "specs": ["128GB"], "stores": 2}

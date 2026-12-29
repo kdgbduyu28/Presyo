@@ -2,12 +2,15 @@
 
 Reads the built app/public/data/meta.json and compares each source's latest
 period with how often it normally publishes. In GitHub Actions the warnings
-show as annotations on the run; locally they print as plain lines.
+show as annotations on the run; locally they print as plain lines. With
+`--report <file>` the list is also written as Markdown, which the workflow
+keeps in one GitHub issue (scripts/stale-issue.sh). No stale source: no file.
 """
 
 import json
 import os
 from datetime import date
+from pathlib import Path
 
 from .paths import APP_DATA
 
@@ -32,6 +35,17 @@ MAX_AGE: dict[str, int] = {
     "osm_shops": 60,          # refreshed monthly
     "water_table": 120,       # hand-checked each quarter
     "fares_table": 120,
+    "rail_table": 120,
+    "utilities_table": 45,    # hand-checked each month
+}
+
+
+# Tables typed in by hand: nothing fetches these, someone has to look.
+BY_HAND = {
+    "water_table": "data/static/water.json",
+    "fares_table": "data/static/fares.json",
+    "rail_table": "data/static/rail.json",
+    "utilities_table": "data/static/utilities.json",
 }
 
 
@@ -54,13 +68,37 @@ def stale(sources: dict[str, dict], today: date) -> list[tuple[str, str, int, in
     return out
 
 
-def check(today: date | None = None) -> int:
+def report(found: list[tuple[str, str, int, int]]) -> str:
+    """The stale sources as Markdown, with what to do about each kind."""
+    def table(rows: list[tuple[str, str, int, int]], third: str) -> list[str]:
+        return [f"| Source | Latest | {third} |", "|---|---|---|", *(
+            f"| `{name}` | {latest} | "
+            + (f"`{BY_HAND[name]}`" if name in BY_HAND else f"{limit} days") + " |"
+            for name, latest, _, limit in rows)]
+
+    fetched = [f for f in found if f[0] not in BY_HAND]
+    by_hand = [f for f in found if f[0] in BY_HAND]
+    out: list[str] = []
+    if fetched:
+        out += ["### No new document", "",
+                "The site may have moved, changed its format, or simply be late.", "",
+                *table(fetched, "Expected within"), ""]
+    if by_hand:
+        out += ["### Due for a check by hand", "",
+                "The steps are under upkeep in ROADMAP.md. Bump `checked` even if nothing changed.",
+                "", *table(by_hand, "File"), ""]
+    return "\n".join([*out, "This issue is updated and closed by the Update prices workflow.", ""])
+
+
+def check(today: date | None = None, report_to: Path | None = None) -> int:
     meta = json.loads((APP_DATA / "meta.json").read_text())
     found = stale(meta.get("sources", {}), today or date.today())
     gha = os.environ.get("GITHUB_ACTIONS") == "true"
     for name, latest, age, limit in found:
         msg = f"{name}: latest document is {latest} ({age} days old; expected within {limit})"
         print(f"::warning title=Stale source::{msg}" if gha else f"stale  {msg}")
+    if found and report_to:
+        report_to.write_text(report(found), encoding="utf-8")
     if not found:
         print("All sources are current.")
     return len(found)

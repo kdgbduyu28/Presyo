@@ -30,9 +30,18 @@ Planned work, roughly in priority order. Done items move to the changelog / git 
   parse to nothing; a text-based parser would add history across editions.
 - **Water and fares upkeep**: quarterly check of MWSS-RO FCDA announcements (Jan/Apr/Jul/Oct)
   and LTFRB fare orders; edit `data/static/*.json`. Possible next: provincial water districts
-  (LWUA), LRT/MRT fares, taxi/TNVS/UV Express, tricycle (set per LGU).
-- **Other Meralco-style bill tables**: VECO, Davao Light, other big utilities publish similar
-  rate schedules.
+  (LWUA), taxi/TNVS/UV Express, tricycle (set per LGU).
+- **LRT/MRT fares**: done 2026-12-28 (`data/static/rail.json`, `RailFares.tsx`). Upkeep, each quarter and when a
+  fare order or discount is announced: compare the matrices at
+  [LRMC](https://lrmc.ph/our-business-featured/fare-matrix/) (its two image file names are swapped: go by the title),
+  [LRTA](https://www.lrta.gov.ph/tickets-and-fares/) and [MRT-3](https://www.dotrmrt3.gov.ph/citizens-charter), then
+  bump `checked`. When the 50% discount for everyone on LRT-2 and MRT-3 (since 2026-03-23, no end date published)
+  ends, delete `everyone` from both lines; keep `round`.
+- **Other electric utilities' own rates**: done 2026-12-28 for Visayan Electric (VECO), Davao Light and Cotabato Light
+  (`data/static/utilities.json`). Upkeep, monthly around the 20th: open each `source` page → Average Monthly Rates →
+  the month, add the residential figure to `months` and bump `checked`. Davao Light posts the full schedule; its total
+  leaves out the ₱5 metering charge (`fixed`). Not added: MORE Power (posts only its generation charge), CEPALCO
+  (no rate table found) and SFELAPCO (its own page is older than DOE's sheet).
 - **North Luzon fuel & LPG**: DOE uploads scanned PDFs; add OCR (tesseract) with
   sanity checks (prices within range, brand columns from header positions).
 - **Fuel history before late Aug 2026** from legacy.doe.gov.ph.
@@ -65,5 +74,6 @@ Planned work, roughly in priority order. Done items move to the changelog / git 
 ## Infra
 - Push touching `ingest/` also fetches: done 2026-11-06 (`update.yml` diffs the push against its base).
 - Health check: done 2026-11-06. `presyo-ingest health` warns (GitHub Actions annotation) when a source's latest
-  document is older than its usual cadence (`ingest/src/presyo_ingest/health.py`). Next: open an issue instead.
+  document is older than its usual cadence (`ingest/src/presyo_ingest/health.py`). Since 2026-12-28 the workflow
+  also keeps one GitHub issue with the list (`scripts/stale-issue.sh`), closed when everything is current.
 - Store builds (EAS) once native features (push, widgets) are needed.

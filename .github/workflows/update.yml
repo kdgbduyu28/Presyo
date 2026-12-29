@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  issues: write # one issue lists the stale sources
 
 concurrency:
   group: update-prices
@@ -73,7 +74,16 @@ jobs:
       - name: Check for stale sources
         if: github.event_name != 'push' || steps.changes.outputs.ingest == 'true'
         working-directory: ingest
-        run: uv run presyo-ingest health
+        run: uv run presyo-ingest health --report "$RUNNER_TEMP/stale.md"
+
+      # Bookkeeping only: a problem here must not hold back new prices.
+      - name: Keep the stale sources issue up to date
+        if: github.event_name != 'push' || steps.changes.outputs.ingest == 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/stale-issue.sh "$RUNNER_TEMP/stale.md"
 
       - name: Commit new data
         if: github.event_name != 'push' || steps.changes.outputs.ingest == 'true'

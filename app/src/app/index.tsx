@@ -135,7 +135,7 @@ export default function Home() {
           onMap={(item) => openMap({ layer: 'food', item })} />
       )}
       <Text style={s.footer}>
-        {t('Data from DA Bantay Presyo, PSA OpenSTAT, DOE (pump prices, LPG, price notices, electricity), DTI (SRP), Meralco, MWSS, LTFRB, BSP (exchange rates), DOH (medicine) and store websites (gadgets)')}
+        {t('Data from DA Bantay Presyo, PSA OpenSTAT, DOE (pump prices, LPG, price notices, electricity), DTI (SRP), Meralco and other electric utilities, MWSS, LTFRB, LRT and MRT operators, BSP (exchange rates), DOH (medicine) and store websites (gadgets)')}
         {meta.data ? ` · ${t('updated {date}', { date: periodLabel(manilaDate(meta.data.generated_at)) })}` : ''}.{' '}
         {t('Presyo is not affiliated with the government.')}
       </Text>

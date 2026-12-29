@@ -17,8 +17,8 @@ export const fil: Record<string, string> = {
   'Couldn’t load the latest data. Check your connection and try again.':
     'Hindi ma-load ang pinakabagong data. Tingnan ang koneksyon mo at subukan ulit.',
   'Location permission was not granted.': 'Hindi pinayagan ang paggamit ng lokasyon.',
-  'Data from DA Bantay Presyo, PSA OpenSTAT, DOE (pump prices, LPG, price notices, electricity), DTI (SRP), Meralco, MWSS, LTFRB, BSP (exchange rates), DOH (medicine) and store websites (gadgets)':
-    'Data mula sa DA Bantay Presyo, PSA OpenSTAT, DOE (presyo sa pump, LPG, abiso sa presyo, kuryente), DTI (SRP), Meralco, MWSS, LTFRB, BSP (palitan ng pera), DOH (gamot) at mga website ng tindahan (gadget)',
+  'Data from DA Bantay Presyo, PSA OpenSTAT, DOE (pump prices, LPG, price notices, electricity), DTI (SRP), Meralco and other electric utilities, MWSS, LTFRB, LRT and MRT operators, BSP (exchange rates), DOH (medicine) and store websites (gadgets)':
+    'Data mula sa DA Bantay Presyo, PSA OpenSTAT, DOE (presyo sa pump, LPG, abiso sa presyo, kuryente), DTI (SRP), Meralco at iba pang electric utility, MWSS, LTFRB, mga operator ng LRT at MRT, BSP (palitan ng pera), DOH (gamot) at mga website ng tindahan (gadget)',
   'updated {date}': 'na-update noong {date}',
   'Presyo is not affiliated with the government.': 'Hindi kaanib ng gobyerno ang Presyo.',
 
@@ -192,6 +192,12 @@ export const fil: Record<string, string> = {
     'Tingnan ang “kWh used” sa bill mo. Karaniwang 150–250 kWh bawat buwan ang gamit ng isang bahay.',
   "Pick your electric utility below. It's printed at the top of your bill.":
     'Piliin ang electric utility mo sa ibaba. Nakasulat ito sa itaas ng bill mo.',
+  '{month} bill from {company}’s own average of {rate}/kWh at {n} kWh, with VAT and the franchise tax of {city}. Bills for other amounts are approximate.':
+    'Bill noong {month} mula sa sariling average ng {company} na {rate}/kWh sa {n} kWh, kasama ang VAT at franchise tax ng {city}. Tantiya lang ang bill sa ibang dami ng gamit.',
+  '{month} bill from {company}’s own rate table: {rate}/kWh plus {fixed} a month for metering, with VAT and the taxes of {city} (they vary by city).':
+    'Bill noong {month} mula sa sariling rate table ng {company}: {rate}/kWh at {fixed} bawat buwan para sa metering, kasama ang VAT at mga buwis ng {city} (iba-iba bawat lungsod).',
+  'Before lifeline and senior citizen discounts.': 'Hindi pa bawas ang diskuwento sa lifeline at senior citizen.',
+  '{company} rates (last checked {date})': 'Singil ng {company} (huling sinuri noong {date})',
   '{region} utilities · lowest rate first': 'Mga utility sa {region} · pinakamura muna',
   'DOE electricity rates per distribution utility (residential). Tap a utility to make it yours.':
     'Singil sa kuryente ng DOE bawat distribution utility (pambahay). I-tap ang utility para gawin itong iyo.',
@@ -234,6 +240,25 @@ export const fil: Record<string, string> = {
   'City bus (ordinary)': 'City bus (ordinary)',
   'City bus (aircon)': 'City bus (aircon)',
   'Provincial bus (ordinary)': 'Provincial bus (ordinary)',
+  'LRT and MRT': 'LRT at MRT',
+  'Train line': 'Linya ng tren',
+  'Everyone pays {n}% less on {line} since {date}. Students, senior citizens and PWDs pay the same fare.':
+    'Bawas na {n}% ang bayad ng lahat sa {line} mula {date}. Pareho ang pamasahe ng estudyante, senior citizen at PWD.',
+  From: 'Mula',
+  To: 'Papunta',
+  'From station': 'Istasyong sasakyan',
+  'To station': 'Istasyong bababaan',
+  'Discounted train fare': 'May diskuwentong pamasahe sa tren',
+  'Pick two different stations.': 'Pumili ng dalawang magkaibang istasyon.',
+  'Beep card (stored value)': 'Beep card (stored value)',
+  'Single journey ticket': 'Single journey ticket',
+  'Beep card or single journey ticket': 'Beep card o single journey ticket',
+  'regular {amount}': 'regular na {amount}',
+  'Exactly half the regular fare: {operator} publishes no discounted fare matrix, so the station may round it.':
+    'Eksaktong kalahati ng regular na pamasahe: walang inilalabas na discounted fare matrix ang {operator}, kaya puwede itong i-round ng istasyon.',
+  '{line} fare matrix by {operator}, effective {date} (last checked {checked})':
+    'Fare matrix ng {line} mula sa {operator}, epektibo {date} (huling sinuri noong {checked})',
+  '{line} fare matrix by {operator} (last checked {checked})': 'Fare matrix ng {line} mula sa {operator} (huling sinuri noong {checked})',
 
   // Forex
   "Exchange rates aren't available right now.": 'Hindi available ang palitan ng pera ngayon.',
@@ -487,6 +512,8 @@ export const fil: Record<string, string> = {
   'DOH medicine prices': 'Presyo ng gamot ng DOH',
   'Water rates (checked)': 'Singil sa tubig (sinuri)',
   'Jeepney & bus fares (checked)': 'Pamasahe sa jeep at bus (sinuri)',
+  'LRT & MRT fares (checked)': 'Pamasahe sa LRT at MRT (sinuri)',
+  'Electric utility rates (checked)': 'Singil ng mga electric utility (sinuri)',
 
   // Read out by screen readers
   Loading: 'Naglo-load',

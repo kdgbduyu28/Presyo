@@ -7,11 +7,12 @@ import { parseAmount, peso, periodLabel } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import { t } from '../i18n';
 import { C, R, themed } from '../theme';
+import { RailFares } from './RailFares';
 import { Card, Chips, Columns, LoadFailed, Loading, Notice, SectionTitle, Toggle } from './bits';
 
 const MATRIX_KM = Array.from({ length: 20 }, (_, i) => i + 1);
 
-/** LTFRB jeepney and bus fares: trip fare by distance, plus a fare matrix. */
+/** LTFRB jeepney and bus fares: trip fare by distance, plus a fare matrix; then LRT and MRT. */
 export function FaresView({ wide }: { wide?: boolean }) {
   const file = useJson<FaresFile>('fares.json');
   const { prefs, set } = usePrefs();
@@ -72,6 +73,7 @@ export function FaresView({ wide }: { wide?: boolean }) {
       <Text style={s.source}>
         {t("LTFRB fares effective {date}, {year}. Fares are rounded to the nearest 25 centavos, like the official fare matrix. Taxi, UV Express and TNVS fares aren't included yet.", { date: periodLabel(f.effective), year: f.effective.slice(0, 4) })}
       </Text>
+      <RailFares />
     </>
   );
 

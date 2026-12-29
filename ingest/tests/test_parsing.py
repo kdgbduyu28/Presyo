@@ -78,6 +78,19 @@ def test_meralco_links():
     }
 
 
+def test_meralco_links_on_the_new_site():
+    html = ('<a href="/uploads/documents/12-2026-Residential-Bills.pdf?v=1796976168">'
+            '<a href="/uploads/documents/12-2026-Rate-Schedule.pdf?v=1796976689">'
+            '<a href="/uploads/documents/11-2026-Residential-Bills-1.pdf?v=1794557170">'
+            '<a href="/uploads/documents/regulatory/rates/2026-09/09-2026-residential-bills.pdf?v=1790785709">')
+    base = "https://www.meralco.com.ph/uploads/documents/"
+    assert links(html) == {
+        "2026-12": f"{base}12-2026-Residential-Bills.pdf",
+        "2026-11": f"{base}11-2026-Residential-Bills-1.pdf",
+        "2026-09": f"{base}regulatory/rates/2026-09/09-2026-residential-bills.pdf",
+    }
+
+
 def test_gadget_titles():
     from presyo_ingest.sources.gadgets import apple_name, model_key, parse_title, sort_key, storage
 

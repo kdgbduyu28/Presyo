@@ -1,6 +1,7 @@
 from datetime import date
+from pathlib import Path
 
-from presyo_ingest.health import stale
+from presyo_ingest.health import BY_HAND, MAX_AGE, report, stale
 
 
 def test_stale_flags_only_sources_past_their_limit():
@@ -17,3 +18,22 @@ def test_stale_flags_only_sources_past_their_limit():
         ("doe_ncr", "2026-10-13", 24, 14),
         ("doe_power", "2026-07", 128, 75),
     ]
+
+
+def test_report_separates_hand_kept_tables():
+    text = report([("doe_ncr", "2026-10-13", 24, 14), ("rail_table", "2026-06-01", 158, 120)])
+    fetched, by_hand = text.split("### Due for a check by hand")
+    assert "| `doe_ncr` | 2026-10-13 | 14 days |" in fetched and "rail_table" not in fetched
+    assert "| `rail_table` | 2026-06-01 | `data/static/rail.json` |" in by_hand
+
+
+def test_report_is_the_same_on_the_next_day():
+    # The issue is only edited when its text changes, so ages are left out.
+    day = [("doe_ncr", "2026-10-13", age, 14) for age in (24, 25)]
+    assert report(day[:1]) == report(day[1:])
+
+
+def test_hand_kept_files_exist():
+    root = Path(__file__).parents[2]
+    assert set(BY_HAND) <= set(MAX_AGE)
+    assert all((root / path).is_file() for path in BY_HAND.values())

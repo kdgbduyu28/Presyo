@@ -1,7 +1,8 @@
 """Meralco — residential bills at typical consumption levels (monthly).
 
-Meralco's "Rates Archives" page links three PDFs per month on S3:
-`<YYYY-MM>/<MM-YYYY>_residential_bills[_0].pdf` is a one-page table of the
+Meralco's "Rates Archive" page links three PDFs per month. The one named
+`<MM-YYYY>-Residential-Bills[-1].pdf` (before the site moved in late 2026:
+`<YYYY-MM>/<MM-YYYY>_residential_bills[_0].pdf` on S3) is a one-page table of the
 full bill (every charge, VAT and subsidies) at 50 … 5000 kWh, for lifeline and
 non-lifeline customers. That is more exact than kWh × average rate because
 the distribution charge steps up at 200/300/400 kWh.
@@ -13,22 +14,24 @@ column is read by x position instead of from the text line.
 import re
 from collections import defaultdict
 from datetime import date
+from urllib.parse import urljoin
 
 from .. import net, store
 from ..paths import HISTORY_START
 
 SOURCE = "meralco_bills"
-ARCHIVE = "https://company.meralco.com.ph/news-and-advisories/rates-archives"
-_PDF = re.compile(r"https://meralcomain\.s3[.-]ap-southeast-1\.amazonaws\.com/(\d{4})-(\d{2})/"
-                  r"\d{2}-\d{4}_residential_bills[^\"'\s]*\.pdf")
+ARCHIVE = "https://www.meralco.com.ph/governance/regulatory/rates-archive"
+_PDF = re.compile(r"""["']([^"'\s]*/(\d{2})-(\d{4})[-_]residential[-_]bills[^"'\s/]*\.pdf)""", re.I)
 MERALCO_AREA = "130000000"
 
 
 def links(html: str) -> dict[str, str]:
-    """{"YYYY-MM": pdf url} (the last link wins when a month was re-uploaded)."""
+    """{"YYYY-MM": pdf url} (the last link wins when a month was re-uploaded).
+
+    The `?v=…` after a file name is left out: it only defeats browser caches."""
     out: dict[str, str] = {}
     for m in _PDF.finditer(html):
-        out[f"{m.group(1)}-{m.group(2)}"] = m.group(0)
+        out[f"{m.group(3)}-{m.group(2)}"] = urljoin(ARCHIVE, m.group(1))
     return out
 
 
@@ -84,8 +87,11 @@ def parse(path) -> dict[str, list[tuple[int, float]]]:
 def ingest(force: bool = False) -> None:
     html = net.get_as_browser(ARCHIVE).decode("utf-8", errors="replace")
     found = links(html)
-    # The archive page only links the last few months (and lags the S3
-    # upload), but older/newer files sit at the same predictable path.
+    if not found:
+        # The old address went on answering with Meralco's home page after the site moved, and
+        # the bills quietly stopped at October 2026.
+        raise RuntimeError(f"no residential bills linked on {ARCHIVE}; has the page moved?")
+    # The archive page only links the last few months; older files sit at a predictable path on S3.
     today = date.today()
     y, m = int(HISTORY_START[:4]), int(HISTORY_START[5:7])
     while (y, m) <= (today.year, today.month):

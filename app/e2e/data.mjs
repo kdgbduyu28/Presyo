@@ -135,6 +135,19 @@ const files = {
       { id: 'jeep_modern', name: 'Modern jeepney', base: 17, base_km: 4, per_km: 2.3 },
     ],
   },
+  'rail.json': {
+    checked: '2026-12-12', discount: { pct: 50, who: 'Students, senior citizens and persons with disabilities' },
+    lines: [
+      { id: 'lrt1', name: 'LRT-1', operator: 'LRMC', effective: '2025-04-02', source: 'https://example.com/', stations: ['Baclaran', 'EDSA', 'Libertad'],
+        tickets: [{ id: 'stored', fares: [[17, 19], [18]] }, { id: 'single', fares: [[20, 20], [20]] }] },
+      { id: 'lrt2', name: 'LRT-2', operator: 'LRTA', source: 'https://example.com/', everyone: { pct: 50, since: '2026-03-23', source: 'https://example.com/' },
+        stations: ['Recto', 'Legarda'], tickets: [{ id: 'single', round: 'up', fares: [[15]] }] },
+    ],
+  },
+  'power/utilities.json': {
+    checked: '2026-12-12',
+    utilities: [{ id: 'INEC', name: 'Ilocos Norte Electric', tax_city: 'Laoag City', source: 'https://example.com/', months: [{ month: '2026-12', rate: 12, fixed: 5, fixed_vat: 12 }] }],
+  },
   'forex.json': {
     periods: days,
     bsp: { date: '2026-12-24', bsp_ref: 58, bsp_buy: 57.75, bsp_sell: 58.25, gold_usd: 4100 },

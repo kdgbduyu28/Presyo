@@ -11,6 +11,7 @@ Palengke, pump and household prices near you, from Philippine government monitor
 | LPG (11 kg) | DOE LPG monitoring | city/town × brand | monthly |
 | Electricity | DOE (rates sheet) | per distribution utility | monthly |
 | Meralco bill by kWh | Meralco residential bills table (PDF) | Meralco franchise | monthly |
+| Electric utilities' own rates | Visayan Electric, Davao Light, Cotabato Light (hand-maintained `data/static/utilities.json`) | residential rate per kWh, taxes included | monthly |
 | Grocery SRPs | DTI SRP bulletin | national | when DTI updates |
 | Exchange rates | BSP Reference Exchange Rate Bulletin | 31 currencies + BSP USD buy/sell | daily (trading days) |
 | Gadgets: phones, iPads, Macs, Apple Watch, AirPods, consoles, new games | Apple Store PH, Samsung PH, Power Mac Center, Beyond the Box, iStore, Digital Walker, Datablitz websites | model × variant × store | checked twice a day; stored only when a price changes |
@@ -19,6 +20,7 @@ Palengke, pump and household prices near you, from Philippine government monitor
 | Water | MWSS concessionaires (hand-maintained `data/static/water.json`) | Maynilad / Manila Water zones | quarterly |
 | Fuel stations and LPG shops on the map | OpenStreetMap (Overpass) | place, brand, street | monthly |
 | Jeepney & bus fares | LTFRB (hand-maintained `data/static/fares.json`) | national | when LTFRB changes fares |
+| LRT-1, LRT-2, MRT-3 fares | LRMC, LRTA, DOTr MRT-3 fare matrices (hand-maintained `data/static/rail.json`) | station to station, beep card and single journey | when fares change |
 
 <p align="center">
   <img src="docs/screenshot.png" alt="Presyo on a desktop browser" width="72%">
@@ -96,6 +98,10 @@ CI runs both on every pull request. A data file with a new shape needs the same 
 - Water and fares are typed in by hand from MWSS-RO / LTFRB announcements: both sites
   sit behind a Cloudflare bot challenge. Update them each quarter (water FCDA) or when
   fares change, and bump `checked`.
+- Rail fares and the rates of Visayan Electric, Davao Light and Cotabato Light are published as
+  images, so they are typed in by hand too. Visayan Electric and Cotabato Light post only their
+  average at 200 kWh; bills for other amounts are approximate. The app goes back to DOE's rate
+  once DOE's sheet has a newer month than `utilities.json`.
 - bsp.gov.ph rejects non-browser TLS clients; the forex source uses `curl_cffi` with a
   Chrome fingerprint.
 - Gadget stores: the resellers and Datablitz run Shopify (open `/products.json`; Datablitz only its
