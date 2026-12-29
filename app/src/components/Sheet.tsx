@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { SlideInDown, SlideInRight, SlideOutDown, SlideOutRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -84,6 +84,7 @@ function Panel({ title, onClose, children }: { title?: string; onClose: () => vo
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} tabIndex={-1} aria-hidden />
       </View>
       {/* Phones: bottom sheet. Wide screens: side panel next to the list. */}
+      <KeyboardAvoidingView behavior="padding" style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <View ref={dialog} style={[s.dock, wide && s.dockWide]} pointerEvents="box-none"
         role="dialog" aria-modal aria-label={title} tabIndex={-1}>
         <Animated.View
@@ -102,6 +103,7 @@ function Panel({ title, onClose, children }: { title?: string; onClose: () => vo
           </ScrollView>
         </Animated.View>
       </View>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -109,7 +111,7 @@ function Panel({ title, onClose, children }: { title?: string; onClose: () => vo
 const s = themed(() => ({
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: C.overlay },
   backdropWide: { backgroundColor: 'rgba(0,0,0,0.25)' },
-  dock: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end', alignItems: 'center', outlineWidth: 0 },
+  dock: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', outlineWidth: 0 },
   dockWide: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'stretch' },
   side: {
     width: 460,
