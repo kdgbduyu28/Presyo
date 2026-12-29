@@ -105,7 +105,10 @@ export default function Home() {
   const ready = places.data && markets.data && spot !== undefined;
 
   const content = ready && spot && here ? tab === 'map' ? (
-    <MapView place={here} spot={spot} places={places.data!} markets={markets.data!} wide={wide} start={mapStart} onSpot={setSpot} />
+    // clear of the phone's navigation bar
+    <View style={{ flex: 1, paddingBottom: insets.bottom, backgroundColor: C.card }}>
+      <MapView place={here} spot={spot} places={places.data!} markets={markets.data!} wide={wide} start={mapStart} onSpot={setSpot} />
+    </View>
   ) : (
     <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: wide ? 16 : 0 }}>
       {tab === 'today' ? (

@@ -7,6 +7,7 @@ import { linkTo, onKeys } from '../lib/a11y';
 import { project, Pt, tilesFor, unproject, zoomFor } from '../lib/map';
 import type { Tone } from '../lib/nearby';
 import { LABEL_H, LABEL_UP, layoutPins } from '../lib/pins';
+import { tileSource } from '../lib/tiles';
 import { C, getScheme, R, themed } from '../theme';
 
 export type MapPin = Pt & {
@@ -182,7 +183,7 @@ export const SlippyMap = forwardRef<SlippyMapRef, {
   const spanH = h + MARGIN * 2 + STEP;
 
   const tiles = useMemo(() => (z ? tilesFor({ z, left, top }, spanW, spanH) : []).map((tile) => (
-    <Image key={tile.key} accessible={false} aria-hidden source={{ uri: tile.url }} style={[s.tile, { left: tile.x, top: tile.y }]} />
+    <Image key={tile.key} accessible={false} aria-hidden source={tileSource(tile.url)} style={[s.tile, { left: tile.x, top: tile.y }]} />
   )), [z, left, top, spanW, spanH]);
 
   const byId = useMemo(() => new Map(pins.map((p) => [p.id, p])), [pins]);
@@ -253,7 +254,8 @@ export const SlippyMap = forwardRef<SlippyMapRef, {
           }, { held: true })}>
           {view ? (
             <View style={[StyleSheet.absoluteFill, { transform: [{ translateX: px }, { translateY: py }, { scale: k }] }]}>
-              <View style={[s.layer, { transform: [{ translateX: moveBy.x }, { translateY: moveBy.y }] }]}>
+              {/* full size: Android may not pass touches to what lies outside its parent */}
+              <View style={[s.layer, { width: spanW, height: spanH, transform: [{ translateX: moveBy.x }, { translateY: moveBy.y }] }]}>
                 <View style={tileStyle()}>{tiles}</View>
                 {me ? (
                   <View pointerEvents="none" style={[s.halo, { left: me.x - left, top: me.y - top }]}><View style={s.you} /></View>
