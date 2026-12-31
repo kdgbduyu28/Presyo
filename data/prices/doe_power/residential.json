@@ -1,5 +1,5 @@
 {
- "doc": {"source": "doe_power", "url": "https://docs.google.com/spreadsheets/d/1oGc1iGpacELS6tkHjesvAeKZo8v2iv4UkYFY04e0p-I/edit?gid=0", "status": "ok", "period_start": "2026-01-01", "period_end": "2026-12-01", "utilities": 132, "parser_version": 1, "parsed_at": "2026-12-24T11:02:08Z", "rows": 1459},
+ "doc": {"source": "doe_power", "url": "https://docs.google.com/spreadsheets/d/1oGc1iGpacELS6tkHjesvAeKZo8v2iv4UkYFY04e0p-I/edit?gid=0", "status": "ok", "period_start": "2026-01-01", "period_end": "2026-12-01", "utilities": 132, "parser_version": 1, "parsed_at": "2026-12-31T11:43:57Z", "rows": 1460},
  "rows": [
   {"item": "CENPELCO", "spec": "CENPELCO Central Pangasinan Electric Cooperative", "cat": "power", "unit": "kWh", "key": "power_cenpelco", "brand": "EC", "area": "010000000", "start": "2026-01-01", "end": "2026-01-28", "price": 10.28},
   {"item": "INEC", "cat": "power", "unit": "kWh", "key": "power_inec", "brand": "EC", "area": "010000000", "start": "2026-01-01", "end": "2026-01-28", "price": 8.9},
@@ -862,6 +862,7 @@
   {"item": "VECO", "cat": "power", "unit": "kWh", "key": "power_veco", "brand": "PIOU", "area": "070000000", "start": "2026-11-01", "end": "2026-11-28", "price": 15.69},
   {"item": "BLCI", "cat": "power", "unit": "kWh", "key": "power_blci", "brand": "PIOU", "area": "070000000", "start": "2026-12-01", "end": "2026-12-28", "price": 14.2},
   {"item": "MECO", "cat": "power", "unit": "kWh", "key": "power_meco", "brand": "PIOU", "area": "070000000", "start": "2026-12-01", "end": "2026-12-28", "price": 14.56},
+  {"item": "VECO", "cat": "power", "unit": "kWh", "key": "power_veco", "brand": "PIOU", "area": "070000000", "start": "2026-12-01", "end": "2026-12-28", "price": 15.41},
   {"item": "ESAMELCO", "cat": "power", "unit": "kWh", "key": "power_esamelco", "brand": "EC", "area": "080000000", "start": "2026-01-01", "end": "2026-01-28", "price": 14.99},
   {"item": "LEYECO 1/DORELCO", "cat": "power", "unit": "kWh", "key": "power_leyeco_1_dorelco", "brand": "EC", "area": "080000000", "start": "2026-01-01", "end": "2026-01-28", "price": 13.89},
   {"item": "LEYECO II", "cat": "power", "unit": "kWh", "key": "power_leyeco_ii", "brand": "EC", "area": "080000000", "start": "2026-01-01", "end": "2026-01-28", "price": 10.21},
