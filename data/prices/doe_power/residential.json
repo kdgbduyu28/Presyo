@@ -1,5 +1,5 @@
 {
- "doc": {"source": "doe_power", "url": "https://docs.google.com/spreadsheets/d/1oGc1iGpacELS6tkHjesvAeKZo8v2iv4UkYFY04e0p-I/edit?gid=0", "status": "ok", "period_start": "2026-01-01", "period_end": "2026-12-01", "utilities": 132, "parser_version": 1, "parsed_at": "2026-12-31T11:43:57Z", "rows": 1460},
+ "doc": {"source": "doe_power", "url": "https://docs.google.com/spreadsheets/d/1oGc1iGpacELS6tkHjesvAeKZo8v2iv4UkYFY04e0p-I/edit?gid=0", "status": "ok", "period_start": "2026-01-01", "period_end": "2026-12-01", "utilities": 132, "parser_version": 1, "parsed_at": "2027-01-02T10:58:23Z", "rows": 1462},
  "rows": [
   {"item": "CENPELCO", "spec": "CENPELCO Central Pangasinan Electric Cooperative", "cat": "power", "unit": "kWh", "key": "power_cenpelco", "brand": "EC", "area": "010000000", "start": "2026-01-01", "end": "2026-01-28", "price": 10.28},
   {"item": "INEC", "cat": "power", "unit": "kWh", "key": "power_inec", "brand": "EC", "area": "010000000", "start": "2026-01-01", "end": "2026-01-28", "price": 8.9},
@@ -460,6 +460,7 @@
   {"item": "FLECO", "cat": "power", "unit": "kWh", "key": "power_fleco", "brand": "EC", "area": "040000000", "start": "2026-11-01", "end": "2026-11-28", "price": 12.66},
   {"item": "QUEZELCO I", "cat": "power", "unit": "kWh", "key": "power_quezelco_i", "brand": "EC", "area": "040000000", "start": "2026-11-01", "end": "2026-11-28", "price": 12.5},
   {"item": "QUEZELCO II", "cat": "power", "unit": "kWh", "key": "power_quezelco_ii", "brand": "EC", "area": "040000000", "start": "2026-11-01", "end": "2026-11-28", "price": 13.65},
+  {"item": "BATELEC II", "spec": "Batelec II Electric Cooperative", "cat": "power", "unit": "kWh", "key": "power_batelec_ii", "brand": "EC", "area": "040000000", "start": "2026-12-01", "end": "2026-12-28", "price": 11.46},
   {"item": "FLECO", "cat": "power", "unit": "kWh", "key": "power_fleco", "brand": "EC", "area": "040000000", "start": "2026-12-01", "end": "2026-12-28", "price": 11.76},
   {"item": "QUEZELCO II", "cat": "power", "unit": "kWh", "key": "power_quezelco_ii", "brand": "EC", "area": "040000000", "start": "2026-12-01", "end": "2026-12-28", "price": 12.69},
   {"item": "FBPC", "spec": "First Bay Power Corporation", "cat": "power", "unit": "kWh", "key": "power_fbpc", "brand": "PIOU", "area": "040000000", "start": "2026-01-01", "end": "2026-01-28", "price": 4.45},
@@ -1108,7 +1109,7 @@
   {"item": "MOELCI I", "cat": "power", "unit": "kWh", "key": "power_moelci_i", "brand": "EC", "area": "100000000", "start": "2026-11-01", "end": "2026-11-28", "price": 17.74},
   {"item": "MOELCI II", "spec": "moelciii", "cat": "power", "unit": "kWh", "key": "power_moelci_ii", "brand": "EC", "area": "100000000", "start": "2026-11-01", "end": "2026-11-28", "price": 14.68},
   {"item": "MORESCO I", "spec": "Laguindingan  MORESCO1", "cat": "power", "unit": "kWh", "key": "power_moresco_i", "brand": "EC", "area": "100000000", "start": "2026-11-01", "end": "2026-11-28", "price": 13.65},
-  {"item": "MORESCO II", "cat": "power", "unit": "kWh", "key": "power_moresco_ii", "brand": "EC", "area": "100000000", "start": "2026-11-01", "end": "2026-11-28", "price": 13.65},
+  {"item": "MORESCO II", "cat": "power", "unit": "kWh", "key": "power_moresco_ii", "brand": "EC", "area": "100000000", "start": "2026-11-01", "end": "2026-11-28", "price": 13.31},
   {"item": "FIBECO", "cat": "power", "unit": "kWh", "key": "power_fibeco", "brand": "EC", "area": "100000000", "start": "2026-12-01", "end": "2026-12-28", "price": 13.69},
   {"item": "LANECO", "cat": "power", "unit": "kWh", "key": "power_laneco", "brand": "EC", "area": "100000000", "start": "2026-12-01", "end": "2026-12-28", "price": 12.02},
   {"item": "MOELCI I", "cat": "power", "unit": "kWh", "key": "power_moelci_i", "brand": "EC", "area": "100000000", "start": "2026-12-01", "end": "2026-12-28", "price": 16.04},
@@ -1165,6 +1166,7 @@
   {"item": "DLPC", "cat": "power", "unit": "kWh", "key": "power_dlpc", "brand": "PIOU", "area": "110000000", "start": "2026-09-01", "end": "2026-09-28", "price": 13.24},
   {"item": "DLPC", "cat": "power", "unit": "kWh", "key": "power_dlpc", "brand": "PIOU", "area": "110000000", "start": "2026-10-01", "end": "2026-10-28", "price": 13.33},
   {"item": "DLPC", "cat": "power", "unit": "kWh", "key": "power_dlpc", "brand": "PIOU", "area": "110000000", "start": "2026-11-01", "end": "2026-11-28", "price": 13.48},
+  {"item": "DLPC", "cat": "power", "unit": "kWh", "key": "power_dlpc", "brand": "PIOU", "area": "110000000", "start": "2026-12-01", "end": "2026-12-28", "price": 13.8},
   {"item": "COTELCO", "cat": "power", "unit": "kWh", "key": "power_cotelco", "brand": "EC", "area": "120000000", "start": "2026-01-01", "end": "2026-01-28", "price": 12.25},
   {"item": "PPALMA", "cat": "power", "unit": "kWh", "key": "power_ppalma", "brand": "EC", "area": "120000000", "start": "2026-01-01", "end": "2026-01-28", "price": 12.01},
   {"item": "SOCOTECO I", "cat": "power", "unit": "kWh", "key": "power_socoteco_i", "brand": "EC", "area": "120000000", "start": "2026-01-01", "end": "2026-01-28", "price": 12.5},
